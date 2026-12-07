@@ -75,41 +75,38 @@ const ACHIEVEMENTS = [
   { icon: "👑", name: "Mil XP", req: "Consigue 1000 XP", check: (s) => s.totalXp >= 1000 },
 ];
 
+/* Etapas del huevo según la fracción de incubación completada. */
 const EGG_STAGES = [
-  { min: 0, name: "Huevo", art: "pet/egg1.png" },
-  { min: 5, name: "Primeras grietas", art: "pet/egg2.png" },
-  { min: 10, name: "Huevo agrietado", art: "pet/egg3.png" },
-  { min: 15, name: "A punto de eclosionar", art: "pet/egg4.png" },
-  { min: 20, name: "¡Eclosionó!", art: "pet/egg5.png" },
+  { at: 0, name: "Huevo", art: "pet/egg1.png" },
+  { at: 0.25, name: "Primeras grietas", art: "pet/egg2.png" },
+  { at: 0.5, name: "Huevo agrietado", art: "pet/egg3.png" },
+  { at: 0.75, name: "A punto de eclosionar", art: "pet/egg4.png" },
+  { at: 1, name: "¡Eclosionó!", art: "pet/egg5.png" },
 ];
-const EGG_GOAL = 20;
 const DRAGON_GOAL = 15;
 
-const PROFILE_COSMETICS = [
-  { id: "bg-volcano", type: "background", name: "Reino volcánico", price: 20, path: "cosmetics/backgrounds/reino-volcanico.jpg" },
-  { id: "bg-sakura", type: "background", name: "Jardín de cerezos", price: 20, path: "cosmetics/backgrounds/jardin-cerezo.jpg" },
-  { id: "bg-moon", type: "background", name: "Castillo lunar", price: 20, path: "cosmetics/backgrounds/castillo-lunar.jpg" },
-  { id: "bg-storm", type: "background", name: "Ruinas de tormenta", price: 20, path: "cosmetics/backgrounds/ruinas-tormenta.jpg" },
-  { id: "bg-clockwork", type: "background", name: "Ciudad de relojería", price: 20, path: "cosmetics/backgrounds/ciudad-relojeria.jpg" },
-  { id: "bg-aurora", type: "background", name: "Glaciar aurora", price: 20, path: "cosmetics/backgrounds/glaciar-aurora.jpg" },
-  { id: "bn-volcano", type: "banner", name: "Volcán crepuscular", price: 15, path: "cosmetics/banners/lava-volcan.png" },
-  { id: "bn-sakura", type: "banner", name: "Castillo de cerezos", price: 15, path: "cosmetics/banners/castillo-cerezos.png" },
-  { id: "bn-moon", type: "banner", name: "Castillo lunar", price: 15, path: "cosmetics/banners/castillo-lunar.png" },
-  { id: "bn-storm", type: "banner", name: "Costa tormentosa", price: 15, path: "cosmetics/banners/costa-tormenta.png" },
-  { id: "bn-clockwork", type: "banner", name: "Ciudad steampunk", price: 15, path: "cosmetics/banners/ciudad-steampunk.png" },
-  { id: "bn-aurora", type: "banner", name: "Aurora helada", price: 15, path: "cosmetics/banners/aurora-helada.png" },
-];
-
-/* Cada escenario define el color de acento de la app y sus partículas. */
-const THEMES = {
-  "": { accent: "#ef554f", accent2: "#ffae6b", rgb: "239,85,79", particles: "embers", pcolor: "255,110,70", label: "Brasas de Ritual" },
-  "bg-volcano": { accent: "#ff6a3d", accent2: "#ffc15e", rgb: "255,106,61", particles: "embers", pcolor: "255,150,60" },
-  "bg-sakura": { accent: "#ff6fae", accent2: "#ffc2dc", rgb: "255,111,174", particles: "petals", pcolor: "255,175,210" },
-  "bg-moon": { accent: "#a77bff", accent2: "#e0b3ff", rgb: "167,123,255", particles: "fireflies", pcolor: "205,175,255" },
-  "bg-storm": { accent: "#5aa2ff", accent2: "#9fd0ff", rgb: "90,162,255", particles: "rain", pcolor: "185,215,255" },
-  "bg-clockwork": { accent: "#e3a43c", accent2: "#ffd98a", rgb: "227,164,60", particles: "dust", pcolor: "255,215,140" },
-  "bg-aurora": { accent: "#3fd6c0", accent2: "#a6f5ff", rgb: "63,214,192", particles: "snow", pcolor: "235,250,255" },
+/* Rarezas de huevo: días de incubación, color y cómo se ve. */
+const RARITY = {
+  comun: { name: "Común", days: 20, color: "#a7d98a", cls: "r-comun" },
+  raro: { name: "Raro", days: 30, color: "#6fb8ff", cls: "r-raro" },
+  epico: { name: "Épico", days: 40, color: "#c98bff", cls: "r-epico" },
+  legendario: { name: "Legendario", days: 60, color: "#ffcf5a", cls: "r-legendario" },
+  mitico: { name: "Mítico", days: 90, color: "#ff8ae2", cls: "r-mitico" },
 };
+const RARITY_ORDER = ["comun", "raro", "epico", "legendario", "mitico"];
+const CHEST_ODDS = [["comun", 60], ["raro", 30], ["epico", 9], ["legendario", 1]];
+const EGG_SHOP_PRICE = 25;
+
+/* Logros por categoría: bronce, plata y oro. */
+const CATEGORIES = ["Salud", "Movimiento", "Enfoque", "Bienestar", "Personal"];
+const CAT_ICONS = { Salud: "💧", Movimiento: "🏃", Enfoque: "🎯", Bienestar: "🌿", Personal: "⭐" };
+const CAT_TITLES = { Salud: "Maestro de la Salud", Movimiento: "Maestro del Movimiento", Enfoque: "Maestro del Enfoque", Bienestar: "Maestro del Bienestar", Personal: "Maestro de lo Personal" };
+const CAT_TIERS = [
+  { n: 10, name: "Bronce", icon: "🥉", reward: "3 monedas" },
+  { n: 50, name: "Plata", icon: "🥈", reward: "huevo Épico" },
+  { n: 150, name: "Oro", icon: "🥇", reward: "huevo Legendario y título" },
+];
+const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"];
 
 const MUSIC_TRACKS = [1, 2, 3, 4, 5].map((n) => `./audio/track${n}.mp3`);
 
@@ -178,6 +175,7 @@ function migrate(s) {
   s.date = s.date || dayKey();
   s.habits = Array.isArray(s.habits) ? s.habits : [];
   s.habits.forEach((h) => {
+    if (Array.isArray(h.days) && (h.days.length === 0 || h.days.length === 7)) delete h.days;
     h.period = h.period || "daily";
     h.targetRepeats = h.targetRepeats || 1;
     if (isDaily(h)) { h.done = !!h.done; h.repeatsToday = h.repeatsToday || (h.done ? h.targetRepeats : 0); }
@@ -213,6 +211,12 @@ function migrate(s) {
   s.diary = s.diary || {};
   s.diaryCursor = s.diaryCursor || dayKey();
   s.diarySelected = s.diarySelected || dayKey();
+  s.missionArchive = s.missionArchive || [];
+  s.catTiers = s.catTiers || {};
+  s.eggPurchases = s.eggPurchases || {};
+  s.challengeClaims = s.challengeClaims || {};
+  s.reminders = s.reminders || { enabled: false, morning: "09:00", night: "21:00", morningOn: true, nightOn: true };
+  if (!s.catCount) s.catCount = backfillCategories(s);
 
   // Títulos: sólo se retiran los títulos antiguos; los de rango comprados se conservan.
   s.purchasedTitles = (s.purchasedTitles || []).filter((t) => !RETIRED_TITLES.includes(t));
@@ -228,6 +232,7 @@ function migrate(s) {
   a.haptics = a.haptics !== false;
   a.particles = a.particles !== false;
   a.reduceMotion = !!a.reduceMotion;
+  a.musicMode = a.musicMode || "theme";
 
   const p = (s.profile = s.profile || {});
   p.name = p.name || "Aventurero";
@@ -254,9 +259,22 @@ function migrate(s) {
     ps.eggs.push({ id: "dragon-egg-initial", species: "dragon", progress: 0, createdAt: dayKey(), source: "initial" });
   }
   if (!ps.activeEggIds.length && ps.eggs.length) ps.activeEggIds = [ps.eggs[0].id];
-  ps.pets.forEach((d) => { d.sprite = (d.sprite || "dragon-stage1.svg").replace(".svg", ".png"); });
+  ps.eggs.forEach((e) => { e.rarity = RARITY[e.rarity] ? e.rarity : "comun"; e.goal = e.goal || RARITY[e.rarity].days; });
+  ps.pets.forEach((d) => { d.sprite = (d.sprite || "dragon-stage1.svg").replace(".svg", ".png"); d.rarity = RARITY[d.rarity] ? d.rarity : "comun"; });
   ps.initialized = true;
   return s;
+}
+
+/* Para usuarios antiguos: cuenta hábitos completados por categoría a partir del diario. */
+function backfillCategories(s) {
+  const byName = {};
+  (s.habits || []).forEach((h) => (byName[h.name] = h.category || "Personal"));
+  const count = {};
+  Object.values(s.diary || {}).forEach((d) => (d.events || []).forEach((e) => {
+    const m = /^(Completaste el hábito|Completaste la misión (?:semanal|mensual)): (.+)$/.exec(e.text || "");
+    if (m && byName[m[2]]) count[byName[m[2]]] = (count[byName[m[2]]] || 0) + 1;
+  }));
+  return count;
 }
 
 let state = loadState();
@@ -271,10 +289,12 @@ function save() {
   queueCloudSave();
 }
 
-function logEvent(text, kind = "event", xp = 0, coins = 0) {
+function logEvent(text, kind = "event", xp = 0, coins = 0, hid) {
   const d = state.date || dayKey();
   const entry = state.diary[d] || (state.diary[d] = { events: [], note: "" });
-  entry.events.push({ at: new Date().toISOString(), text, kind, xp, coins });
+  const ev = { at: new Date().toISOString(), text, kind, xp, coins };
+  if (hid) ev.hid = hid;
+  entry.events.push(ev);
 }
 
 function toast(msg, icon = "✨", action) {
@@ -364,15 +384,31 @@ function awardCoinsOnce(key, n, reason) {
   return true;
 }
 
+function bumpCategory(cat, n) {
+  const c = CATEGORIES.includes(cat) ? cat : "Personal";
+  state.catCount[c] = Math.max(0, (state.catCount[c] || 0) + n);
+}
+
 function bumpChip(id) {
   const c = $(id);
   if (!c) return;
   c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
 }
 
-function dailyHabits() { return state.habits.filter(isDaily); }
-function dailyGoalCount() { return Math.max(1, Math.ceil(dailyHabits().length * 0.6)); }
+/* Horario: h.days guarda los días que toca (0 = lunes … 6 = domingo). Sin h.days, toca todos los días. */
+const weekdayOf = (key) => (fromKey(key).getDay() + 6) % 7;
+const isScheduled = (h, key = state.date) => !Array.isArray(h.days) || h.days.includes(weekdayOf(key));
+function dailyHabits(key = state.date) { return state.habits.filter((h) => isDaily(h) && isScheduled(h, key)); }
+function dailyGoalCount(key) { return Math.max(1, Math.ceil(dailyHabits(key).length * 0.6)); }
 function dailyDoneCount() { return dailyHabits().filter((h) => h.done).length; }
+const isRestDay = (key = state.date) => state.habits.some(isDaily) && dailyHabits(key).length === 0;
+function daysLabel(days) {
+  if (!Array.isArray(days)) return "Todos los días";
+  const k = days.slice().sort().join("");
+  if (k === "01234") return "Lun a vie";
+  if (k === "56") return "Fines de semana";
+  return days.slice().sort().map((d) => WEEKDAYS[d]).join(" · ");
+}
 
 function activeRank(s = state) {
   let r = RANGE_TITLES[0];
@@ -406,6 +442,30 @@ function checkRewards() {
   });
   SPECIAL_TITLES.forEach((t) => { if (t.check(state)) state.qualifiedTitles[t.name] = true; });
 
+  // Logros por categoría (bronce, plata, oro)
+  CATEGORIES.forEach((cat) => {
+    const n = state.catCount[cat] || 0;
+    let tier = state.catTiers[cat] ?? -1;
+    while (tier + 1 < CAT_TIERS.length && n >= CAT_TIERS[tier + 1].n) {
+      tier++;
+      state.catTiers[cat] = tier;
+      const t = CAT_TIERS[tier];
+      logEvent(`Logro ${t.name} de ${cat}`, "achievement");
+      if (tier === 0) addCoins(3, `Logro ${t.name} · ${cat}`, t.icon);
+      if (tier === 1) giveEgg("epico", `Logro ${t.name} · ${cat}`);
+      if (tier === 2) {
+        giveEgg("legendario", `Logro ${t.name} · ${cat}`);
+        if (!state.purchasedTitles.includes(CAT_TITLES[cat])) state.purchasedTitles.push(CAT_TITLES[cat]);
+        toast(`Nuevo título: ${CAT_TITLES[cat]}`, "🏷️");
+      }
+    }
+  });
+  // Huevo mítico por completar todos los logros
+  if (!state.mythicAllClaimed && ACHIEVEMENTS.every((a) => a.check(state)) && CATEGORIES.every((c) => (state.catTiers[c] ?? -1) >= 2)) {
+    state.mythicAllClaimed = true;
+    giveEgg("mitico", "Todos los logros completados");
+  }
+
   // Misión diaria: 3 hábitos diarios
   if (dailyDoneCount() >= 3 && !state.questClaimed) {
     state.questClaimed = true;
@@ -420,10 +480,17 @@ function checkRewards() {
    6. Cambio de día y racha
    --------------------------------------------------------- */
 function closeDay(key) {
-  const valid = dailyHabits().length > 0 && dailyDoneCount() >= dailyGoalCount();
   const entry = state.diary[key] || (state.diary[key] = { events: [], note: "" });
-  entry.incomplete = dailyHabits().filter((h) => !h.done).map((h) => ({ type: "hábito diario", name: h.name }));
   entry.closed = true;
+  if (isRestDay(key)) {
+    // Día sin hábitos programados: descanso, la racha no se rompe.
+    state.history[key] = state.history[key] === true ? true : "rest";
+    if (state.streak > 0 && state.lastDone && state.lastDone < key) state.lastDone = key;
+    entry.incomplete = [];
+    return;
+  }
+  const valid = dailyHabits(key).length > 0 && dailyDoneCount() >= dailyGoalCount(key);
+  entry.incomplete = dailyHabits(key).filter((h) => !h.done).map((h) => ({ type: "hábito diario", name: h.name }));
   if (valid) {
     state.history[key] = true;
     return;
@@ -469,11 +536,20 @@ function rollover() {
     state.questClaimed = false;
     changed = true;
   }
-  // La racha se rompe si el último día válido fue antes de ayer.
+  // La racha se rompe si entre el último día válido y hoy hubo un día con hábitos sin cumplir.
   if (state.streak > 0 && state.lastDone && daysBetween(state.lastDone, today) > 1) {
-    logEvent(`La racha de ${state.streak} días terminó`, "streak-end");
-    state.streak = 0;
-    state.streakRun = (state.streakRun || 1) + 1;
+    let broken = false;
+    for (let d = addDays(state.lastDone, 1); d < today; d = addDays(d, 1)) {
+      const h = state.history[d];
+      if (h === true || h === "protected" || h === "rest") continue;
+      if (isRestDay(d)) { state.history[d] = "rest"; continue; }
+      broken = true; break;
+    }
+    if (broken) {
+      logEvent(`La racha de ${state.streak} días terminó`, "streak-end");
+      state.streak = 0;
+      state.streakRun = (state.streakRun || 1) + 1;
+    } else state.lastDone = addDays(today, -1);
     changed = true;
   }
   if (changed) save();
@@ -508,6 +584,7 @@ function weeklyGoalCheck(key) {
   if (count >= 5 && !state.weekClaims[wk]) {
     state.weekClaims[wk] = true;
     addCoins(5, "Meta semanal cumplida");
+    queueReveal({ kind: "chest", rarity: rollChest() });
   }
 }
 
@@ -517,7 +594,7 @@ function weeklyGoalCheck(key) {
 function habitProgress(h) {
   if (isDaily(h)) return { n: Math.min(h.repeatsToday || 0, h.targetRepeats || 1), t: h.targetRepeats || 1, done: !!h.done, locked: false };
   const c = h.cycles?.[periodKey(cycleType(h))] || {};
-  return { n: Math.min(c.progress || 0, h.targetRepeats || 1), t: h.targetRepeats || 1, done: !!c.done, locked: !!(c.rewardPaid || c.reversed) };
+  return { n: Math.min(c.progress || 0, h.targetRepeats || 1), t: h.targetRepeats || 1, done: !!c.done, locked: !!c.done };
 }
 
 function bumpHabit(id, btn) {
@@ -535,7 +612,8 @@ function bumpHabit(id, btn) {
     } else {
       state.totalDone++;
       state.maxCombo = (state.maxCombo || 0) + 1;
-      logEvent(`Completaste el hábito: ${h.name}`, "habit-complete", h.xp, 0);
+      bumpCategory(h.category, 1);
+      logEvent(`Completaste el hábito: ${h.name}`, "habit-complete", h.xp, 0, h.id);
       gainXp(h.xp, btn);
       completeFx(btn);
       const doneNow = dailyDoneCount();
@@ -546,14 +624,15 @@ function bumpHabit(id, btn) {
     const pk = periodKey(cycleType(h));
     h.cycles = h.cycles || {};
     const c = h.cycles[pk] || (h.cycles[pk] = { progress: 0, rewardPaid: false, reversed: false, done: false });
-    if (c.rewardPaid || c.reversed) { toast("Meta del ciclo ya completada. Vuelve en el próximo ciclo.", "✅"); return; }
+    if (c.done) { FX.feedback("pop"); card?.classList.remove("just-done"); void card?.offsetWidth; card?.classList.add("just-done"); toast("Meta del ciclo completada. Usa − si te equivocaste.", "✅"); return; }
     c.progress = Math.min(h.targetRepeats || 1, (c.progress || 0) + 1);
     const label = h.period === "weekly" ? "semanal" : "mensual";
     if (c.progress >= (h.targetRepeats || 1)) {
       Object.assign(c, { done: true, rewardPaid: true, xp: h.xp, coins: h.coins || 0, completedAt: new Date().toISOString() });
       state.totalDone++;
       state.periodicCompleted++;
-      logEvent(`Completaste la misión ${label}: ${h.name}`, "periodic-complete", h.xp, c.coins);
+      bumpCategory(h.category, 1);
+      logEvent(`Completaste la misión ${label}: ${h.name}`, "periodic-complete", h.xp, c.coins, h.id);
       gainXp(h.xp, btn);
       completeFx(btn);
       if (c.coins) addCoins(c.coins, `Misión ${label}`);
@@ -594,7 +673,9 @@ function perfectDay() {
 
 function minusHabit(id) {
   const h = state.habits.find((x) => x.id === id);
-  if (!h || !isDaily(h) || !(h.repeatsToday > 0)) return;
+  if (!h) return;
+  if (!isDaily(h)) return minusPeriodic(h);
+  if (!(h.repeatsToday > 0)) return;
   const target = h.targetRepeats || 1;
   const wasDone = !!h.done;
   h.repeatsToday--;
@@ -603,8 +684,31 @@ function minusHabit(id) {
     gainXp(-h.xp);
     state.totalDone = Math.max(0, state.totalDone - 1);
     state.maxCombo = Math.max(0, (state.maxCombo || 0) - 1);
-    logEvent(`Desmarcaste el hábito diario: ${h.name}`, "habit-uncheck", -h.xp, 0);
+    bumpCategory(h.category, -1);
+    logEvent(`Desmarcaste el hábito diario: ${h.name}`, "habit-uncheck", -h.xp, 0, h.id);
   } else logEvent(`Quitaste una repetición de ${h.name}; ahora ${h.repeatsToday}/${target}`, "habit-repeat");
+  FX.feedback("undo");
+  save();
+  render();
+}
+
+/* Quita una repetición de una misión semanal/mensual y, si estaba completada, devuelve su recompensa. */
+function minusPeriodic(h) {
+  const pk = periodKey(cycleType(h));
+  const c = h.cycles?.[pk];
+  if (!c || !(c.progress > 0)) return;
+  const label = h.period === "weekly" ? "semanal" : "mensual";
+  if (c.done) {
+    const xp = c.xp ?? h.xp, coins = c.coins || 0;
+    gainXp(-xp);
+    state.coins = Math.max(0, state.coins - coins);
+    state.totalDone = Math.max(0, state.totalDone - 1);
+    state.periodicCompleted = Math.max(0, state.periodicCompleted - 1);
+    bumpCategory(h.category, -1);
+    Object.assign(c, { done: false, rewardPaid: false, reversed: false, xp: 0, coins: 0 });
+    logEvent(`Desmarcaste la misión ${label}: ${h.name}`, "periodic-uncheck", -xp, -coins, h.id);
+  } else logEvent(`Quitaste progreso de ${h.name}`, "periodic-progress");
+  c.progress = Math.max(0, c.progress - 1);
   FX.feedback("undo");
   save();
   render();
@@ -655,6 +759,8 @@ function completeMission(id, btn) {
   if (i < 0) return;
   const m = state.missions[i];
   const today = dayKey();
+  const before = JSON.parse(JSON.stringify(m));
+  const coinsBefore = state.coins;
   if (m.pact && !m.pact.resolved) settlePact(m, today >= m.pact.start && today <= m.due);
   state.missions.splice(i, 1);
   state.totalDone++;
@@ -662,12 +768,33 @@ function completeMission(id, btn) {
   logEvent(`Completaste ${m.type === "challenge" ? "el desafío especial" : "la misión general"}: ${m.name}`, "mission-complete", m.xp, 0);
   gainXp(m.xp, btn);
   completeFx(btn);
-  if (m.type === "challenge") awardCoinsOnce("challenge:" + m.id, 3, "Desafío especial");
-  toast(`¡Misión completada! +${m.xp} XP`, "🏆");
+  const challengeCoins = m.type === "challenge" && awardCoinsOnce("challenge:" + m.id, 3, "Desafío especial") ? 3 : 0;
+  state.missionArchive.unshift({ mission: before, completedAt: new Date().toISOString(), day: today, xp: m.xp, coinsGained: state.coins - coinsBefore, challengeCoins });
+  state.missionArchive = state.missionArchive.slice(0, 30);
+  toast(`¡Misión completada! +${m.xp} XP`, "🏆", { label: "Deshacer", run: () => uncompleteMission(before.id) });
   checkRewards();
   save();
   const card = btn?.closest(".task");
   if (card && !FX.still()) { card.classList.add("removing"); setTimeout(render, 320); } else render();
+}
+
+/* Devuelve una misión completada a pendientes y revierte sus recompensas. */
+function uncompleteMission(id) {
+  const k = state.missionArchive.findIndex((a) => a.mission.id === id);
+  if (k < 0) return;
+  const [a] = state.missionArchive.splice(k, 1);
+  const m = a.mission;
+  gainXp(-a.xp);
+  state.coins = Math.max(0, state.coins - (a.coinsGained || 0));
+  if (a.challengeCoins) delete state.coinClaims["challenge:" + m.id];
+  state.totalDone = Math.max(0, state.totalDone - 1);
+  state.completedMissions = Math.max(0, state.completedMissions - 1);
+  state.missions.push(m);
+  logEvent(`Desmarcaste ${m.type === "challenge" ? "el desafío especial" : "la misión general"}: ${m.name}`, "mission-uncheck", -a.xp, -(a.coinsGained || 0));
+  FX.feedback("undo");
+  save();
+  render();
+  toast("Misión devuelta a pendientes", "↩️");
 }
 
 function deleteMission(id) {
@@ -700,22 +827,114 @@ function cancelPact(id) {
 /* ---------------------------------------------------------
    9. Mascotas
    --------------------------------------------------------- */
+const eggGoal = (e) => e.goal || RARITY[e.rarity || "comun"].days;
 function eggStage(e) {
+  const f = e.progress / eggGoal(e);
   let st = EGG_STAGES[0];
-  for (const s of EGG_STAGES) if (e.progress >= s.min) st = s;
+  for (const s of EGG_STAGES) if (f >= s.at) st = s;
   return st;
+}
+const rarityOf = (x) => RARITY[x?.rarity] || RARITY.comun;
+const rarityTag = (x) => `<span class="tag rarity ${rarityOf(x).cls}">${rarityOf(x).name}</span>`;
+
+/* Entrega un huevo nuevo y muestra la animación de revelado. */
+function giveEgg(rarity, reason, silent) {
+  const r = RARITY[rarity] ? rarity : "comun";
+  const ps = state.petSystem;
+  const egg = { id: "egg-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6), species: "dragon", rarity: r, goal: RARITY[r].days, progress: 0, createdAt: dayKey(), source: reason };
+  ps.eggs.push(egg);
+  if (ps.activeEggIds.length < ps.incubatorSlots) ps.activeEggIds.push(egg.id);
+  logEvent(`Recibiste un huevo ${RARITY[r].name}: ${reason}`, "egg");
+  if (!silent) queueReveal({ kind: "egg", rarity: r, reason });
+  return egg;
+}
+
+function rollChest() {
+  const total = CHEST_ODDS.reduce((a, [, w]) => a + w, 0);
+  let x = Math.random() * total;
+  for (const [r, w] of CHEST_ODDS) { if ((x -= w) < 0) return r; }
+  return "comun";
+}
+
+/* Cola de animaciones de recompensa (cofres y huevos) para no encimarlas. */
+const revealQueue = [];
+function queueReveal(item) {
+  revealQueue.push(item);
+  if (revealQueue.length === 1) setTimeout(showNextReveal, 700);
+}
+function showNextReveal() {
+  const item = revealQueue[0];
+  if (!item) return;
+  const d = $("revealDialog");
+  const r = RARITY[item.rarity] || RARITY.comun;
+  d.dataset.stage = item.kind === "chest" ? "closed" : "egg";
+  d.className = `sheet center reveal ${r.cls}`;
+  $("revealTitle").textContent = item.kind === "chest" ? "¡Cofre semanal!" : "¡Nuevo huevo!";
+  $("revealText").textContent = item.kind === "chest" ? "Cumpliste 5 días esta semana. Toca el cofre para abrirlo." : item.reason;
+  $("revealObj").innerHTML = item.kind === "chest" ? '<span class="chest">🎁</span>' : `<img class="egg-img ${r.cls}" src="pet/egg1.png" alt="">`;
+  $("revealRarity").textContent = item.kind === "chest" ? "" : r.name;
+  $("revealRarity").style.color = r.color;
+  $("revealBtn").textContent = item.kind === "chest" ? "Abrir" : "¡Genial!";
+  openSheet("revealDialog");
+  if (item.kind !== "chest") celebrateRarity(item.rarity);
+}
+function celebrateRarity(rarity) {
+  const idx = RARITY_ORDER.indexOf(rarity);
+  FX.feedback(idx >= 2 ? "levelup" : "complete");
+  if (idx >= 2) FX.confetti(60 + idx * 30);
+  const o = $("revealObj").getBoundingClientRect();
+  FX.burst(o.left + o.width / 2, o.top + o.height / 2, 20 + idx * 10);
+}
+function onRevealClosed() {
+  const d = $("revealDialog");
+  const item = revealQueue.shift();
+  if (item && item.kind === "chest" && d.dataset.stage === "closed") {
+    giveEgg(item.rarity, "Cofre semanal", true);
+    toast(`El cofre tenía un huevo ${RARITY[item.rarity].name}`, "🎁");
+    save(); render();
+  }
+  d.dataset.stage = "";
+  if (revealQueue.length) setTimeout(showNextReveal, 400);
+}
+function revealAction() {
+  const item = revealQueue[0];
+  const d = $("revealDialog");
+  if (item && item.kind === "chest" && d.dataset.stage === "closed") {
+    d.dataset.stage = "opening";
+    $("revealObj").classList.add("shake");
+    FX.feedback("chest");
+    setTimeout(() => {
+      $("revealObj").classList.remove("shake");
+      const r = item.rarity;
+      const egg = giveEgg(r, "Cofre semanal", true);
+      save(); render();
+      const R = RARITY[r];
+      d.className = `sheet center reveal ${R.cls}`;
+      d.dataset.stage = "egg";
+      $("revealTitle").textContent = "¡Dentro había un huevo!";
+      $("revealText").textContent = `Incubación: ${egg.goal} días con meta cumplida.`;
+      $("revealObj").innerHTML = `<img class="egg-img ${R.cls}" src="pet/egg1.png" alt="">`;
+      $("revealRarity").textContent = R.name;
+      $("revealRarity").style.color = R.color;
+      $("revealBtn").textContent = "¡Genial!";
+      celebrateRarity(r);
+    }, 1100);
+    return;
+  }
+  if (d.dataset.stage === "opening") return;
+  closeSheet("revealDialog");
 }
 
 function progressActiveEggs(n = 1) {
   const ps = state.petSystem;
   ps.eggs.filter((e) => ps.activeEggIds.includes(e.id)).forEach((e) => {
-    e.progress = Math.min(EGG_GOAL, e.progress + n);
-    if (e.progress >= EGG_GOAL) {
+    e.progress = Math.min(eggGoal(e), e.progress + n);
+    if (e.progress >= eggGoal(e)) {
       ps.eggs = ps.eggs.filter((x) => x.id !== e.id);
       ps.activeEggIds = ps.activeEggIds.filter((id) => id !== e.id);
-      ps.pets.push({ id: "dragon-" + Date.now(), species: "dragon", number: ps.pets.length + 1, bornAt: dayKey(), growth: 0, stage: 1, stageName: "bebé", sprite: "dragon-stage1.png" });
-      logEvent(`Eclosionó el dragón ${ps.pets.length}`, "pet-hatch");
-      setTimeout(() => { toast("¡Eclosionó un dragón!", "🐉"); FX.confetti(90); FX.feedback("levelup"); }, 1200);
+      ps.pets.push({ id: "dragon-" + Date.now(), species: "dragon", rarity: e.rarity || "comun", number: ps.pets.length + 1, bornAt: dayKey(), growth: 0, stage: 1, stageName: "bebé", sprite: "dragon-stage1.png" });
+      logEvent(`Eclosionó el dragón ${ps.pets.length} (${rarityOf(e).name})`, "pet-hatch");
+      setTimeout(() => { toast(`¡Eclosionó un dragón ${rarityOf(e).name.toLowerCase()}!`, "🐉"); FX.confetti(90); FX.feedback("levelup"); }, 1200);
     }
   });
   if (!ps.activeEggIds.length && ps.eggs.length) ps.activeEggIds = [ps.eggs[0].id];
@@ -733,15 +952,24 @@ function growPetDragons(n = 1) {
   });
 }
 
+function milestoneRarity(r) {
+  if (r === 7) return "raro";
+  if (r === 14) return "epico";
+  if (r === 30) return "legendario";
+  if (r === 100) return "mitico";
+  if (r > 30 && (r - 30) % 10 === 0) return "raro";
+  return null;
+}
 function offerStreakEggMilestone() {
   const r = state.streak;
-  const hit = r === 7 || r === 14 || r === 30 || (r > 30 && (r - 30) % 10 === 0);
-  if (!hit) return;
+  const rar = milestoneRarity(r);
+  if (!rar) return;
   const key = `${state.streakRun || 1}:${r}`;
   if (state.petSystem.claimedStreakMilestones[key]) return;
   state.petSystem.claimedStreakMilestones[key] = true;
-  state.petSystem.selectedReward = { key, streak: r };
-  $("streakEggText").textContent = `¡Racha de ${r} días! Elige un huevo nuevo o +3 puntos para un huevo que estés incubando.`;
+  state.petSystem.selectedReward = { key, streak: r, rarity: rar };
+  $("streakEggText").textContent = `¡Racha de ${r} días! Elige un huevo ${RARITY[rar].name} o +3 puntos para un huevo que estés incubando.`;
+  $("claimEgg").textContent = `Recibir huevo ${RARITY[rar].name}`;
   save();
   FX.feedback("levelup");
   openSheet("streakEggDialog");
@@ -765,13 +993,17 @@ function applyTheme(bgId) {
   const c = PROFILE_COSMETICS.find((x) => x.id === id);
   img.classList.add("swap");
   const apply = () => {
-    img.style.backgroundImage = c ? `url('${c.path}')` : "";
+    img.style.backgroundImage = c ? `url("${cosmeticUrl(c)}")` : "";
     img.classList.toggle("has-image", !!c);
     requestAnimationFrame(() => img.classList.remove("swap"));
   };
-  if (c) { const pre = new Image(); pre.onload = pre.onerror = () => setTimeout(apply, 120); pre.src = c.path; }
+  if (c && c.path) { const pre = new Image(); pre.onload = pre.onerror = () => setTimeout(apply, 120); pre.src = c.path; }
+  else if (c) { img.style.backgroundImage = `url("${cosmeticUrl(c)}")`; setTimeout(apply, 60); }
   else setTimeout(apply, 120);
   FX.setAmbient(th.particles, th.pcolor);
+  FX.setVoice(th.voice);
+  ThemeExtras.apply(th);
+  if (typeof onThemeMusic === "function") onThemeMusic(th.music);
 }
 
 /* ---------------------------------------------------------
@@ -825,14 +1057,18 @@ function renderToday() {
 
   // pestañas
   setSegment("habitTabs", "habitTab", state.habitTab);
-  const list = state.habits.filter((h) => (h.period || "daily") === state.habitTab);
+  const all_ = state.habits.filter((h) => (h.period || "daily") === state.habitTab);
+  const list = state.habitTab === "daily" ? all_.filter((h) => isScheduled(h)) : all_;
+  const resting = state.habitTab === "daily" ? all_.filter((h) => !isScheduled(h)) : [];
   const tabName = { daily: "hábitos diarios", weekly: "misiones semanales", monthly: "misiones mensuales" }[state.habitTab];
   $("routineSub").textContent = state.habitTab === "daily"
-    ? (all ? `Meta diaria: ${goal} de ${all} · ${pct}% completado` : "Añade tu primer hábito con ＋")
+    ? (all ? `Meta diaria: ${goal} de ${all} · ${pct}% completado` : resting.length ? "Hoy es día de descanso 🌙" : "Añade tu primer hábito con ＋")
     : `${list.length} ${tabName} · ciclo actual`;
-  $("tasks").innerHTML = list.length
+  $("tasks").innerHTML = (list.length
     ? list.map(habitCard).join("")
-    : `<div class="empty"><b>${state.habitTab === "daily" ? "🌱" : "🗓️"}</b>No hay ${tabName} todavía.<br>Pulsa ＋ para crear uno.</div>`;
+    : resting.length ? '<div class="empty"><b>🌙</b>Hoy no te toca ningún hábito.<br>Descansa: tu racha no se rompe.</div>'
+    : `<div class="empty"><b>${state.habitTab === "daily" ? "🌱" : "🗓️"}</b>No hay ${tabName} todavía.<br>Pulsa ＋ para crear uno.</div>`) +
+    (resting.length ? `<h3 class="list-title">Hoy descansan</h3>` + resting.map((h) => `<article class="task resting" data-act="edit-habit" data-id="${safe(h.id)}" style="--cat:${CATEGORY_COLORS[h.category] || "var(--accent)"}"><div class="check" aria-hidden="true"><span class="lbl">🌙</span></div><div class="taskmain"><div class="title">${safe(h.name)}</div><div class="meta"><span class="tag">${safe(h.category)}</span><span>Toca: ${daysLabel(h.days)}</span></div></div></article>`).join("") : "");
 
   // semana
   const today = state.date;
@@ -842,8 +1078,9 @@ function renderToday() {
     const key = addDays(monday, i);
     const hist = state.history[key];
     const hit = hist === true || (key === today && dailyHabits().length && dailyDoneCount() >= goal);
-    const cls = [key === today ? "today" : "", hit ? "hit" : "", hist === "protected" ? "prot" : "", key > today ? "future" : ""].join(" ");
-    return `<div class="day ${cls}"><span>${n}</span><span class="dot">${hist === "protected" ? "🛡️" : hit ? "✓" : fromKey(key).getDate()}</span></div>`;
+    const rest = hist === "rest" || (!hit && isRestDay(key));
+    const cls = [key === today ? "today" : "", hit ? "hit" : "", hist === "protected" ? "prot" : "", rest ? "rest" : "", key > today ? "future" : ""].join(" ");
+    return `<div class="day ${cls}"><span>${n}</span><span class="dot">${hist === "protected" ? "🛡️" : hit ? "✓" : rest ? "🌙" : fromKey(key).getDate()}</span></div>`;
   }).join("");
 }
 
@@ -855,13 +1092,13 @@ function habitCard(h) {
   const unit = daily ? "hoy" : h.period === "weekly" ? "esta semana" : "este mes";
   const progressTxt = p.t > 1 ? `<span>${p.n}/${p.t} ${unit}</span>` : `<span>${daily ? "Diario" : h.period === "weekly" ? "Semanal" : "Mensual"}</span>`;
   const coins = !daily && h.coins ? ` · ${h.coins} 🪙` : "";
-  const minus = daily && h.repeatsToday > 0 ? `<button type="button" class="mini-btn" data-act="minus" data-id="${safe(h.id)}" aria-label="Quitar una repetición de ${safe(h.name)}">−</button>` : "";
+  const minus = (daily ? h.repeatsToday > 0 : p.n > 0) ? `<button type="button" class="mini-btn" data-act="minus" data-id="${safe(h.id)}" aria-label="Quitar una repetición de ${safe(h.name)}">−</button>` : "";
   return `<article class="task ${p.done ? "done" : ""}" data-id="${safe(h.id)}" style="--cat:${CATEGORY_COLORS[h.category] || "var(--accent)"}">
     <div class="swipe-hint">Eliminar 🗑️</div>
     <button type="button" class="check" data-act="bump" data-id="${safe(h.id)}" aria-label="${p.done ? "Completado" : "Marcar"} ${safe(h.name)}">${ring}<span class="lbl">${p.done ? "✓" : "＋"}</span></button>
-    <div class="taskmain">
+    <div class="taskmain" data-act="edit-habit" data-id="${safe(h.id)}">
       <div class="title">${safe(h.name)}</div>
-      <div class="meta"><span class="tag">${safe(h.category)}</span>${progressTxt}</div>
+      <div class="meta"><span class="tag">${safe(h.category)}</span>${progressTxt}${daily && Array.isArray(h.days) ? `<span>· ${daysLabel(h.days)}</span>` : ""}</div>
     </div>
     <div class="side-btns">
       <span class="xp">+${h.xp} XP${coins}</span>
@@ -892,6 +1129,10 @@ function renderMissions() {
         </article>`;
       }).join("")
     : '<div class="empty"><b>🗺️</b>No tienes misiones pendientes.<br>Pulsa ＋ y gana XP con un objetivo puntual.</div>';
+  const done = state.missionArchive.slice(0, 10);
+  $("missionsDone").innerHTML = done.length
+    ? `<h3 class="list-title">Completadas recientemente</h3>` + done.map((a) => `<article class="task done" style="--cat:var(--ok)"><div class="check" aria-hidden="true"><span class="lbl">✓</span></div><div class="taskmain"><div class="title">${safe(a.mission.name)}</div><div class="meta"><span>Completada ${fmtDate(a.day, { day: "numeric", month: "short" })}</span><span>+${a.xp} XP</span></div></div><button type="button" class="ghost sm" data-act="uncomplete-mission" data-id="${safe(a.mission.id)}">Desmarcar</button></article>`).join("")
+    : "";
 }
 
 function avatarHtml() {
@@ -905,7 +1146,7 @@ function applyFrame(el) {
 }
 function bannerStyle(id) {
   const bn = PROFILE_COSMETICS.find((c) => c.id === id);
-  return bn ? `url('${bn.path}')` : "";
+  return bn ? `url("${cosmeticUrl(bn)}")` : "";
 }
 
 function renderHero() {
@@ -930,15 +1171,17 @@ function renderHero() {
   // mascota destacada
   const egg = ps.eggs.find((e) => ps.activeEggIds.includes(e.id));
   const pet = ps.pets[ps.pets.length - 1];
+  const sImg = $("petShowcaseImg");
+  RARITY_ORDER.forEach((r) => sImg.classList.remove(RARITY[r].cls));
   if (egg) {
     const st = eggStage(egg);
-    $("petShowcaseImg").src = st.art;
-    $("petShowcaseName").textContent = `Huevo de dragón · ${st.name}`;
-    $("petShowcaseText").textContent = `Incubación ${egg.progress}/${EGG_GOAL}. Cumple tu meta diaria para que avance.`;
-    $("petShowcaseFill").style.width = (egg.progress / EGG_GOAL) * 100 + "%";
+    sImg.src = st.art; sImg.classList.add(rarityOf(egg).cls);
+    $("petShowcaseName").textContent = `Huevo ${rarityOf(egg).name.toLowerCase()}${st.name !== "Huevo" ? " · " + st.name : ""}`;
+    $("petShowcaseText").textContent = `Incubación ${egg.progress}/${eggGoal(egg)}. Cumple tu meta diaria para que avance.`;
+    $("petShowcaseFill").style.width = (egg.progress / eggGoal(egg)) * 100 + "%";
   } else if (pet) {
-    $("petShowcaseImg").src = "pet/" + pet.sprite;
-    $("petShowcaseName").textContent = `Dragón ${pet.number} · ${pet.stageName}`;
+    sImg.src = "pet/" + pet.sprite; sImg.classList.add(rarityOf(pet).cls);
+    $("petShowcaseName").textContent = `Dragón ${rarityOf(pet).name.toLowerCase()} · ${pet.stageName}`;
     $("petShowcaseText").textContent = `Crecimiento ${pet.growth || 0}/${DRAGON_GOAL}.`;
     $("petShowcaseFill").style.width = ((pet.growth || 0) / DRAGON_GOAL) * 100 + "%";
   } else {
@@ -1004,7 +1247,8 @@ function renderDiary() {
   const xp = events.reduce((a, e) => a + (Number(e.xp) || 0), 0);
   const won = events.reduce((a, e) => a + Math.max(0, Number(e.coins) || 0), 0);
   const spent = events.reduce((a, e) => a + Math.max(0, -(Number(e.coins) || 0)), 0);
-  const completed = events.filter((e) => ["habit-complete", "mission-complete", "periodic-complete"].includes(e.kind)).length;
+  const completed = Math.max(0, events.filter((e) => ["habit-complete", "mission-complete", "periodic-complete"].includes(e.kind)).length
+    - events.filter((e) => ["habit-uncheck", "mission-uncheck", "periodic-uncheck"].includes(e.kind)).length);
   $("diarySelectedLabel").textContent = fmtDate(key, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   $("diaryStats").innerHTML = `<div class="mini-stat"><b>${xp} XP</b>XP neta</div><div class="mini-stat"><b>${completed}</b>completados</div><div class="mini-stat"><b>+${won} 🪙</b>ganadas</div><div class="mini-stat"><b>−${spent} 🪙</b>gastadas</div>`;
 
@@ -1074,6 +1318,8 @@ function renderShop() {
     box.innerHTML = "<h3>Mejoras permanentes</h3>" +
       shopCard({ title: "Tercer espacio para títulos", price: 60, tags: `<span class="tag ${state.extraTitleSlot ? "ok" : ""}">${state.extraTitleSlot ? "Desbloqueado" : "Compra única"}</span>`, action: state.extraTitleSlot ? "" : '<button type="button" class="btn sm" data-act="buy-slot">Comprar</button>' }) +
       shopCard({ title: "Segunda plaza de incubación", price: 60, tags: `<span class="tag ${state.petSystem.incubatorSlots > 1 ? "ok" : ""}">${state.petSystem.incubatorSlots > 1 ? "Desbloqueado" : "Incuba 2 huevos a la vez"}</span>`, action: state.petSystem.incubatorSlots > 1 ? "" : '<button type="button" class="btn sm" data-act="buy-incubator">Comprar</button>' }) +
+      "<h3>Huevos</h3>" +
+      shopCard({ title: "🥚 Huevo común", price: EGG_SHOP_PRICE, tags: `<span>${state.eggPurchases[wk] ? "Ya compraste uno esta semana" : "1 por semana"}</span>`, desc: "Se incuba en 20 días con meta cumplida. Los huevos raros o mejores solo se ganan con constancia.", action: `<button type="button" class="btn sm" data-act="buy-egg" ${state.eggPurchases[wk] ? "disabled" : ""}>Comprar</button>` }) +
       "<h3>Objetos de apoyo</h3>" +
       shopCard({ title: "🛡️ Recuperación de racha", price: 7, tags: `<span>En inventario: ${unused}/2</span><span>Esta semana: ${boughtWeek}/2</span>`, desc: "Si al cerrar el día no cumples tu meta, se consume sola y protege tu racha.", action: `<button type="button" class="btn sm" data-act="buy-recovery" ${unused >= 2 || boughtWeek >= 2 ? "disabled" : ""}>Comprar</button>` }) +
       shopCard({ title: "✏️ Cambio de nombre público", price: 25, tags: `<span class="tag ${state.profile.nameChangeVoucher ? "ok" : ""}">${state.profile.nameChangeVoucher ? "Guardado" : "Un cambio extra"}</span>`, action: state.profile.nameChangeVoucher ? "" : '<button type="button" class="btn sm" data-act="buy-name-change">Comprar</button>' });
@@ -1140,6 +1386,13 @@ function renderCollection() {
       : '<div class="empty"><b>🖼️</b>Todavía no tienes marcos. Se revelan en la Tienda al cumplir sus condiciones.</div>';
   } else if (state.collectionTab === "achievements") {
     box.innerHTML = `<div class="badge-row" style="grid-template-columns:repeat(4,1fr);row-gap:14px;margin-top:6px">${ACHIEVEMENTS.map((a) => `<div class="badge ${a.check(state) ? "" : "locked"}" title="${safe(a.req)}"><i>${a.icon}</i>${safe(a.name)}</div>`).join("")}</div>` +
+      `<h3>Por categoría</h3>` + CATEGORIES.map((cat) => {
+        const n = state.catCount[cat] || 0, tier = state.catTiers[cat] ?? -1;
+        const next = CAT_TIERS[tier + 1];
+        const prev = tier >= 0 ? CAT_TIERS[tier].n : 0;
+        const pct = next ? ((n - prev) / (next.n - prev)) * 100 : 100;
+        return `<article class="task cat-ach"><div class="cat-ico">${CAT_ICONS[cat]}</div><div class="taskmain"><div class="title"><span>${cat}</span><span class="medals">${CAT_TIERS.map((t, i) => `<i class="${i <= tier ? "on" : ""}" title="${t.name}">${t.icon}</i>`).join("")}</span></div><div class="meta"><span>${n} completados</span><span>${next ? `Siguiente: ${next.name} a los ${next.n} · ${next.reward}` : "¡Oro conseguido!"}</span></div><div class="bar"><div class="fill" style="width:${Math.min(100, pct)}%"></div></div></div></article>`;
+      }).join("") +
       `<div class="list" style="margin-top:14px">${ACHIEVEMENTS.map((a) => `<div class="diary-event"><time>${a.check(state) ? "✓" : "·"}</time><span><b>${safe(a.name)}</b> — ${safe(a.req)}</span></div>`).join("")}</div>`;
   } else {
     const slots = state.extraTitleSlot ? 3 : 2;
@@ -1176,16 +1429,18 @@ function renderPets() {
   const box = $("petsContent");
   if (ps.tab === "pets") {
     box.innerHTML = ps.pets.length
-      ? ps.pets.map((d) => `<article class="task"><img class="pet-egg-img" src="pet/${safe(d.sprite)}" alt=""><div class="taskmain"><div class="title">Dragón ${d.number}</div><div class="meta"><span class="tag">${safe(d.stageName || "bebé")}</span>${d.bornAt ? `<span>Nació el ${fmtDate(d.bornAt, { day: "numeric", month: "short" })}</span>` : ""}</div><div class="bar"><div class="fill" style="width:${((d.growth || 0) / DRAGON_GOAL) * 100}%"></div></div><div class="sub" style="margin-top:4px">Crecimiento ${d.growth || 0}/${DRAGON_GOAL}</div></div></article>`).join("")
+      ? ps.pets.map((d) => `<article class="task"><img class="pet-egg-img ${rarityOf(d).cls}" src="pet/${safe(d.sprite)}" alt=""><div class="taskmain"><div class="title">Dragón ${d.number}</div><div class="meta">${rarityTag(d)}<span class="tag">${safe(d.stageName || "bebé")}</span>${d.bornAt ? `<span>Nació el ${fmtDate(d.bornAt, { day: "numeric", month: "short" })}</span>` : ""}</div><div class="bar"><div class="fill" style="width:${((d.growth || 0) / DRAGON_GOAL) * 100}%"></div></div><div class="sub" style="margin-top:4px">Crecimiento ${d.growth || 0}/${DRAGON_GOAL}</div></div></article>`).join("")
       : '<div class="empty"><b>🐉</b>Aún no ha eclosionado ningún dragón. ¡Sigue incubando!</div>';
     return;
   }
   const list = ps.tab === "eggs" ? ps.eggs : ps.eggs.filter((e) => ps.activeEggIds.includes(e.id));
+  const sorted = list.slice().sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
   box.innerHTML = `<p class="sub">${ps.activeEggIds.length}/${ps.incubatorSlots} plazas de incubación en uso · +1 punto por día con meta cumplida.</p>` +
-    (list.length
-      ? list.map((e) => {
+    (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Cómo consigo huevos?</summary><p>🟢 Común: Tienda o cofre semanal · 🔵 Raro: racha de 7 días, cofre o duelos · 🟣 Épico: racha de 14, logros de plata · 🟡 Legendario: racha de 30, logros de oro · 🌈 Mítico: racha de 100 o todos los logros.</p></details>` : "") +
+    (sorted.length
+      ? sorted.map((e) => {
           const st = eggStage(e), on = ps.activeEggIds.includes(e.id);
-          return `<article class="task"><img class="pet-egg-img" src="${st.art}" alt=""><div class="taskmain"><div class="title">${safe(st.name)}</div><div class="meta"><span class="tag ${on ? "gold" : ""}">${on ? "🔥 Incubando" : "Guardado"}</span><span>${e.progress}/${EGG_GOAL}</span></div><div class="bar"><div class="fill" style="width:${(e.progress / EGG_GOAL) * 100}%"></div></div>${ps.tab === "eggs" ? `<div style="margin-top:10px"><button type="button" class="${on ? "ghost" : "btn"} sm" data-act="incubate" data-id="${safe(e.id)}">${on ? "Retirar" : "Incubar"}</button></div>` : ""}</div></article>`;
+          return `<article class="task"><img class="pet-egg-img ${rarityOf(e).cls}" src="${st.art}" alt=""><div class="taskmain"><div class="title">Huevo ${safe(rarityOf(e).name.toLowerCase())}</div><div class="meta">${rarityTag(e)}<span class="tag ${on ? "gold" : ""}">${on ? "🔥 Incubando" : "Guardado"}</span><span>${e.progress}/${eggGoal(e)}</span></div><div class="bar"><div class="fill" style="width:${(e.progress / eggGoal(e)) * 100}%"></div></div>${ps.tab === "eggs" ? `<div style="margin-top:10px"><button type="button" class="${on ? "ghost" : "btn"} sm" data-act="incubate" data-id="${safe(e.id)}">${on ? "Retirar" : "Incubar"}</button></div>` : ""}</div></article>`;
         }).join("")
       : '<div class="empty"><b>🥚</b>No hay huevos aquí.</div>');
 }
@@ -1209,7 +1464,7 @@ function renderCosmetics() {
     const price = freeAvail ? 0 : c.price;
     const state_ = on ? "Equipado" : own ? "En colección" : price === 0 ? "🎁 Gratis" : `${c.price} 🪙`;
     const act = on ? "" : own ? `<span class="btn sm cos-action" data-act="equip-cos" data-id="${c.id}">Equipar</span>` : `<span class="btn sm cos-action" data-act="buy-cos" data-id="${c.id}">${price === 0 ? "Elegir gratis" : "Comprar"}</span>`;
-    return `<button type="button" class="cosmetic ${type} ${on ? "equipped" : ""} ${type === "background" && ui.previewBg === c.id ? "previewing" : ""}" data-act="${type === "background" ? "preview-bg" : "preview-bn"}" data-id="${c.id}"><img src="${c.path}" alt="" loading="lazy"><div class="cos-info"><div><b>${safe(c.name)}</b><span>${state_}</span></div>${act}</div></button>`;
+    return `<button type="button" class="cosmetic ${type} ${on ? "equipped" : ""} ${type === "background" && ui.previewBg === c.id ? "previewing" : ""}" data-act="${type === "background" ? "preview-bg" : "preview-bn"}" data-id="${c.id}"><img src="${cosmeticUrl(c)}" alt="" loading="lazy"><div class="cos-info"><div><b>${safe(c.name)}</b><span>${state_}</span></div>${act}</div></button>`;
   }).join("");
   box.innerHTML = html;
 }
@@ -1375,6 +1630,7 @@ function syncSettingsUi() {
   $("musicEnabled").checked = a.musicOn;
   $("shuffleMusic").checked = a.shuffle;
   $("musicVolume").value = a.music;
+  setPills("musicModePills", "musicMode", a.musicMode);
   $("musicValue").textContent = a.music + "%";
   $("accountRowState").textContent = ritualUser ? ritualUser.email || "Conectada" : "Sin sesión";
   updateMusicButton();
@@ -1386,7 +1642,7 @@ function applyPrefs() {
 
 function musicStatus(t) { $("musicStatus").textContent = t; }
 function updateMusicButton() {
-  const playing = music.el && !music.el.paused;
+  const playing = typeof musicPlaying === "function" ? musicPlaying() : music.el && !music.el.paused;
   $("musicToggle").textContent = playing ? "⏸ Pausar" : "▶ Reproducir";
 }
 function playTrack(step = 1) {
@@ -1401,24 +1657,40 @@ function playTrack(step = 1) {
   const n = MUSIC_TRACKS.length;
   if (a.shuffle && step > 0 && n > 1) { let i; do { i = Math.floor(Math.random() * n); } while (i === music.index); music.index = i; }
   else music.index = (music.index + step + n) % n;
+  GenMusic.stop();
   music.el.src = MUSIC_TRACKS[music.index];
   music.el.volume = Math.max(0, Math.min(1, a.music / 100));
   const p = music.el.play();
   musicStatus(`Pista ${music.index + 1} de ${n}`);
   p?.catch(() => musicStatus("Toca ▶ para iniciar la música (el navegador lo pide)."));
 }
+let themeMusicStyle = "embers";
+function onThemeMusic(style) {
+  themeMusicStyle = style || "embers";
+  GenMusic.setStyle(themeMusicStyle);
+}
 function startMusic() {
   if (!state.audio.musicOn || state.audio.music <= 0) return;
+  if (state.audio.musicMode === "theme") {
+    if (music.el) music.el.pause();
+    GenMusic.setVolume(state.audio.music / 100);
+    GenMusic.play(themeMusicStyle);
+    musicStatus(`Sonando: música de «${THEMES[currentSceneId || ""].name}», compuesta en vivo.`);
+    updateMusicButton();
+    return;
+  }
+  GenMusic.stop();
   if (music.el && music.el.src && music.el.paused) { music.el.play().catch(() => {}); return; }
   if (!music.el || !music.el.src) playTrack(1);
 }
-function stopMusic() { if (music.el) music.el.pause(); }
+function stopMusic() { if (music.el) music.el.pause(); GenMusic.stop(); updateMusicButton(); }
+const musicPlaying = () => GenMusic.isPlaying() || (music.el && !music.el.paused);
 
 /* ---------------------------------------------------------
    16. Navegación y hojas
    --------------------------------------------------------- */
-function setView(v) {
-  if (ui.view === v) { window.scrollTo({ top: 0, behavior: FX.still() ? "auto" : "smooth" }); return; }
+function setView(v, silent) {
+  if (ui.view === v) { if (!silent) window.scrollTo({ top: 0, behavior: FX.still() ? "auto" : "smooth" }); return; }
   ui.view = v;
   document.body.dataset.view = v;
   $$(".view").forEach((s) => (s.hidden = s.dataset.view !== v));
@@ -1427,10 +1699,11 @@ function setView(v) {
   btns.forEach((b, i) => b.classList.toggle("active", i === idx));
   $$(".nav-glow")[0].style.transform = `translateX(${idx * 100}%)`;
   $("fab").setAttribute("aria-label", v === "missions" ? "Nueva misión" : "Añadir hábito");
-  if (v === "diary") renderDiary();
+  if (v === "diary") { renderDiary(); if (ui.diaryTab === "stats") renderStats(); }
   if (v === "today") setSegment("habitTabs", "habitTab", state.habitTab);
+  if (v === "hero" && typeof refreshChallenges === "function") refreshChallenges();
   window.scrollTo({ top: 0 });
-  FX.feedback("pop");
+  if (!silent) FX.feedback("pop");
 }
 
 function setPills(groupId, inputId, value) {
@@ -1475,6 +1748,9 @@ function wireSheets() {
     handle.addEventListener("pointerup", end);
     handle.addEventListener("pointercancel", end);
   });
+  $("revealDialog").addEventListener("close", onRevealClosed);
+  $("revealBtn").addEventListener("click", revealAction);
+  $("revealObj").addEventListener("click", () => { if ($("revealDialog").dataset.stage === "closed") revealAction(); });
   // Al cerrar Escenarios se descarta la vista previa
   $("cosmeticsDialog").addEventListener("close", () => { ui.previewBg = null; render(); });
 }
@@ -1484,7 +1760,7 @@ function wireSwipe() {
   let card = null, x0 = 0, y0 = 0, dx = 0, locked = null;
   const list = $("tasks");
   list.addEventListener("pointerdown", (e) => {
-    const c = e.target.closest(".task[data-id]");
+    const c = e.target.closest(".task[data-id]:not(.resting)");
     if (!c || e.target.closest("button")) return;
     card = c; x0 = e.clientX; y0 = e.clientY; dx = 0; locked = null;
   });
@@ -1503,6 +1779,7 @@ function wireSwipe() {
     if (!card) return;
     const c = card; card = null;
     c.classList.remove("swiping");
+    if (dx < -8) ui.lastSwipe = Date.now();
     if (dx < -110) { c.style.transform = "translateX(-110%)"; deleteHabit(c.dataset.id); }
     else { c.style.transform = ""; const h = c.querySelector(".swipe-hint"); if (h) h.style.opacity = 0; }
   };
@@ -1548,6 +1825,17 @@ const ACTIONS = {
     state.profile.nameChangeVoucher = true; logEvent("Compraste un cambio de nombre público", "purchase", 0, -25);
     save(); render(); renderShop(); toast("Cambio de nombre extra guardado", "✏️");
   },
+  "buy-egg": () => {
+    const wk = periodKey("week");
+    if (state.eggPurchases[wk]) return alertDialog("Límite semanal", "Puedes comprar un huevo común por semana.");
+    if (!spend(EGG_SHOP_PRICE, "comprar un huevo")) return;
+    state.eggPurchases[wk] = true;
+    logEvent("Compraste un huevo común", "purchase", 0, -EGG_SHOP_PRICE);
+    giveEgg("comun", "Comprado en la Tienda");
+    save(); render(); renderShop();
+  },
+  "uncomplete-mission": (b) => uncompleteMission(b.dataset.id),
+  "edit-habit": (b) => openHabitSheet(b.dataset.id),
   "new-item": () => { $("itemForm").reset(); $("itemLimitWrap").hidden = true; openSheet("itemDialog"); },
   "buy-item": (b) => {
     const it = state.shopItems.find((i) => i.id === b.dataset.id && !i.deleted);
@@ -1601,7 +1889,7 @@ const ACTIONS = {
   "preview-bn": (b, e) => {
     if (e.target.closest("[data-act='equip-cos'],[data-act='buy-cos']")) return;
     const c = PROFILE_COSMETICS.find((x) => x.id === b.dataset.id);
-    $("profileBanner").style.backgroundImage = c ? `url('${c.path}')` : "";
+    $("profileBanner").style.backgroundImage = c ? `url("${cosmeticUrl(c)}")` : "";
     FX.feedback("pop");
   },
   "buy-cos": (b) => {
@@ -1658,14 +1946,33 @@ function wireForms() {
   // Hábito
   wirePills("habitPeriodPills", "habitPeriod", (v) => {
     $("habitCoinsWrap").hidden = v === "daily";
+    $("habitDaysWrap").hidden = v !== "daily";
     $("habitRepeatPeriodLabel").textContent = v === "daily" ? "hoy" : v === "weekly" ? "por semana" : "por mes";
     $("habitRepeatHelp").textContent = v === "daily" ? "Ej.: lavarse los dientes 3 veces al día." : "La recompensa se entrega una sola vez al alcanzar la meta del ciclo.";
   });
   wirePills("habitCategoryPills", "habitCategory");
+  $("habitDays").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-day]");
+    if (!b) return;
+    b.classList.toggle("on");
+    if (!$$("button.on", $("habitDays")).length) b.classList.add("on");
+    FX.feedback("tick");
+  });
+  $("habitDayPresets").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-preset]");
+    if (!b) return;
+    setDays({ all: undefined, week: [0, 1, 2, 3, 4], weekend: [5, 6] }[b.dataset.preset]);
+    FX.feedback("tick");
+  });
+  $("habitDelete").addEventListener("click", () => {
+    const id = ui.editingHabit;
+    closeSheet("addDialog");
+    if (id) deleteHabit(id);
+  });
   wirePills("habitPointsPills", "habitPoints", (v) => { $("customHabitPointsWrap").hidden = v !== "custom"; });
   $$(".stepper button").forEach((b) => b.addEventListener("click", () => {
     const inp = b.parentElement.querySelector("input");
-    inp.value = clampInt(Number(inp.value) + Number(b.dataset.step), 1, 50, 1);
+    inp.value = clampInt(Number(inp.value) + Number(b.dataset.step), Number(inp.min) || 1, Number(inp.max) || 50, Number(inp.min) || 1);
     FX.feedback("tick");
   }));
   $("habitForm").addEventListener("submit", (e) => {
@@ -1674,8 +1981,23 @@ function wireForms() {
     const period = $("habitPeriod").value;
     const xp = $("habitPoints").value === "custom" ? clampInt($("customHabitPoints").value, 1, 10000, 20) : Number($("habitPoints").value);
     if (!name) return;
+    if (ui.editingHabit) {
+      const h = state.habits.find((x) => x.id === ui.editingHabit);
+      if (h) {
+        Object.assign(h, { name, category: $("habitCategory").value, xp, targetRepeats: clampInt($("habitRepeats").value, 1, 50, 1) });
+        if (!isDaily(h)) h.coins = clampInt($("habitCoins").value, 0, 10, 0);
+        const days = isDaily(h) ? getDays() : undefined;
+        if (days) h.days = days; else delete h.days;
+        if (isDaily(h) && !h.done) h.repeatsToday = Math.min(h.repeatsToday || 0, h.targetRepeats - 1);
+        logEvent(`Editaste: ${name}`, "edit");
+        save(); closeSheet("addDialog"); render();
+        toast("Cambios guardados", "✏️");
+      }
+      return;
+    }
+    const days = period === "daily" ? getDays() : undefined;
     const h = {
-      id: uid(), name, category: $("habitCategory").value, period, xp,
+      id: uid(), name, category: $("habitCategory").value, period, xp, ...(days ? { days } : {}),
       coins: period === "daily" ? 0 : clampInt($("habitCoins").value, 0, 10, 0),
       targetRepeats: clampInt($("habitRepeats").value, 1, 50, 1), repeatsToday: 0, done: false, cycles: {},
     };
@@ -1778,21 +2100,31 @@ function wireForms() {
   pref("hapticsEnabled", "haptics", () => FX.haptic("tick"));
   pref("reduceMotion", "reduceMotion");
   pref("particlesEnabled", "particles");
-  pref("musicEnabled", "musicOn", () => (state.audio.musicOn ? playTrack(1) : stopMusic()));
+  pref("musicEnabled", "musicOn", () => (state.audio.musicOn ? startMusic() : stopMusic()));
   pref("shuffleMusic", "shuffle");
   $("musicVolume").addEventListener("input", (e) => {
     state.audio.music = Number(e.target.value);
     $("musicValue").textContent = e.target.value + "%";
     if (music.el) music.el.volume = state.audio.music / 100;
+    GenMusic.setVolume(state.audio.music / 100);
   });
   $("musicVolume").addEventListener("change", save);
   $("musicToggle").addEventListener("click", () => {
-    if (music.el && !music.el.paused) { stopMusic(); return; }
+    if (musicPlaying()) { stopMusic(); return; }
     if (!state.audio.musicOn) { state.audio.musicOn = true; $("musicEnabled").checked = true; save(); }
-    if (music.el?.src) music.el.play().catch(() => {}); else playTrack(1);
+    startMusic();
   });
-  $("musicNext").addEventListener("click", () => playTrack(1));
-  $("musicPrev").addEventListener("click", () => playTrack(-1));
+  const skip = (n) => { if (state.audio.musicMode === "theme") { toast("La música del escenario se compone sola: cambia de escenario para cambiar de estilo.", "🎼"); return; } playTrack(n); };
+  $("musicNext").addEventListener("click", () => skip(1));
+  $("musicPrev").addEventListener("click", () => skip(-1));
+  $("musicModePills").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-value]");
+    if (!b) return;
+    state.audio.musicMode = b.dataset.value;
+    setPills("musicModePills", "musicMode", b.dataset.value);
+    save();
+    if (musicPlaying()) { stopMusic(); startMusic(); }
+  });
   $("settingsTabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-settings-tab]");
     if (!b) return;
@@ -1829,11 +2161,10 @@ function wireOpeners() {
   $("openFriends").addEventListener("click", () => { openSheet("friendsDialog"); friendsRefresh(); });
   $("openAccount").addEventListener("click", () => { closeSheet("settingsDialog"); accountUi(); openSheet("accountDialog"); });
   $("claimEgg").addEventListener("click", () => {
-    const ps = state.petSystem;
-    const egg = { id: "dragon-egg-" + Date.now(), species: "dragon", progress: 0, createdAt: dayKey(), source: "streak" };
-    ps.eggs.push(egg);
-    if (ps.activeEggIds.length < ps.incubatorSlots) ps.activeEggIds.push(egg.id);
-    save(); render(); closeSheet("streakEggDialog"); toast("¡Nuevo huevo de dragón!", "🥚"); FX.confetti(60);
+    const rar = state.petSystem.selectedReward?.rarity || "raro";
+    closeSheet("streakEggDialog");
+    giveEgg(rar, `Hito de racha de ${state.petSystem.selectedReward?.streak || state.streak} días`);
+    save(); render();
   });
   $("claimIncubation").addEventListener("click", () => {
     if (!state.petSystem.activeEggIds.length) return alertDialog("No hay huevo incubándose", "Elige primero un huevo en Mascotas.");
@@ -1862,16 +2193,41 @@ function wireOpeners() {
   });
 }
 
-function openHabitSheet() {
+function setDays(days) {
+  const set = Array.isArray(days) ? days : [0, 1, 2, 3, 4, 5, 6];
+  $$("button", $("habitDays")).forEach((b) => b.classList.toggle("on", set.includes(Number(b.dataset.day))));
+}
+function getDays() {
+  const d = $$("button.on", $("habitDays")).map((b) => Number(b.dataset.day));
+  return d.length === 0 || d.length === 7 ? undefined : d;
+}
+function openHabitSheet(editId) {
+  if (Date.now() - (ui.lastSwipe || 0) < 400) return;
+  const h = editId ? state.habits.find((x) => x.id === editId) : null;
+  ui.editingHabit = h ? h.id : null;
   $("habitForm").reset();
-  setPills("habitPeriodPills", "habitPeriod", state.habitTab);
-  $("habitCoinsWrap").hidden = state.habitTab === "daily";
-  $("habitRepeatPeriodLabel").textContent = state.habitTab === "daily" ? "hoy" : state.habitTab === "weekly" ? "por semana" : "por mes";
-  setPills("habitCategoryPills", "habitCategory", "Salud");
-  setPills("habitPointsPills", "habitPoints", "20");
-  $("customHabitPointsWrap").hidden = true;
+  const period = h ? h.period || "daily" : state.habitTab;
+  setPills("habitPeriodPills", "habitPeriod", period);
+  $$("button", $("habitPeriodPills")).forEach((b) => (b.disabled = !!h && b.dataset.value !== period));
+  $("habitCoinsWrap").hidden = period === "daily";
+  $("habitDaysWrap").hidden = period !== "daily";
+  $("habitRepeatPeriodLabel").textContent = period === "daily" ? "hoy" : period === "weekly" ? "por semana" : "por mes";
+  setPills("habitCategoryPills", "habitCategory", h ? h.category : "Salud");
+  const xpPreset = h ? (["10", "20", "30"].includes(String(h.xp)) ? String(h.xp) : "custom") : "20";
+  setPills("habitPointsPills", "habitPoints", xpPreset);
+  $("customHabitPointsWrap").hidden = xpPreset !== "custom";
+  if (h) {
+    $("habitName").value = h.name;
+    $("customHabitPoints").value = h.xp;
+    $("habitRepeats").value = h.targetRepeats || 1;
+    $("habitCoins").value = h.coins || 0;
+  }
+  setDays(h?.days);
+  $("habitSheetTitle").textContent = h ? "Editar hábito" : "Nuevo hábito";
+  $("habitSubmit").textContent = h ? "Guardar cambios" : "Crear hábito";
+  $("habitDelete").hidden = !h;
   openSheet("addDialog");
-  setTimeout(() => $("habitName").focus(), 350);
+  if (!h) setTimeout(() => $("habitName").focus(), 350);
 }
 
 function openMissionSheet() {
@@ -1915,6 +2271,7 @@ function queueCloudSave() {
     const { error } = await ritualSupabase.from("ritual_progress").upsert({ user_id: ritualUser.id, payload: state, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
     if (error) accountStatus("Error al sincronizar: " + error.message);
     syncPublicProfile();
+    syncDailyStats();
   }, 1200);
 }
 
@@ -1979,7 +2336,7 @@ async function initAccount() {
     const was = ritualUser?.id;
     ritualUser = session?.user || null;
     accountUi();
-    if (ritualUser && ritualUser.id !== was) setTimeout(loadCloudChoice, 0);
+    if (ritualUser && ritualUser.id !== was) { setTimeout(loadCloudChoice, 0); setTimeout(refreshChallenges, 800); }
   });
 }
 
@@ -2049,7 +2406,7 @@ async function friendsLoadLists() {
   const profs = ids.length ? await ritualSupabase.from("ritual_profiles").select("user_id,username,avatar").in("user_id", ids) : { data: [] };
   const map = new Map((profs.data || []).map((p) => [p.user_id, p]));
   $("incomingRequests").innerHTML = (rq.data || []).map((r) => friendRow(map.get(r.sender_id), `<button type="button" class="btn sm" data-act="friend-accept" data-id="${r.id}">Aceptar</button><button type="button" class="ghost sm" data-act="friend-decline" data-id="${r.id}">Rechazar</button><button type="button" class="ghost sm" data-act="friend-profile" data-id="${r.sender_id}">Ver ficha</button>`)).join("") || '<p class="sub">No tienes solicitudes pendientes.</p>';
-  $("friendList").innerHTML = friendIds.map((id) => friendRow(map.get(id), `<button type="button" class="btn sm" data-act="friend-profile" data-id="${id}">Ver ficha</button><button type="button" class="ghost sm danger" data-act="friend-remove" data-id="${id}">Eliminar</button>`)).join("") || '<p class="sub">Todavía no tienes amistades. ¡Busca a alguien!</p>';
+  $("friendList").innerHTML = friendIds.map((id) => friendRow(map.get(id), `<button type="button" class="btn sm" data-act="friend-challenge" data-id="${id}">⚔️ Desafiar</button><button type="button" class="ghost sm" data-act="friend-profile" data-id="${id}">Ver ficha</button><button type="button" class="ghost sm danger" data-act="friend-remove" data-id="${id}">Eliminar</button>`)).join("") || '<p class="sub">Todavía no tienes amistades. ¡Busca a alguien!</p>';
 }
 
 async function searchFriends() {
@@ -2097,17 +2454,18 @@ async function areFriends(otherId) {
 }
 
 async function openFriendProfile(id) {
-  const r = await ritualSupabase.from("ritual_profiles").select("username,avatar,description,birthday,birthday_privacy,profile_visibility,equipped_background,equipped_banner,level,xp,coins,streak,completed").eq("user_id", id).maybeSingle();
+  const r = await ritualSupabase.rpc("get_ritual_public_profile", { target: id });
   if (r.error || !r.data) return toast("No se pudo abrir la ficha", "⚠️");
-  const p = r.data, v = p.profile_visibility || {}, isFriend = await areFriends(id);
-  const show = (k) => v[k] === "public" || (v[k] === "friends" && isFriend);
+  // El servidor solo devuelve los datos que la persona decidió compartir contigo.
+  const p = r.data, isFriend = !!p.is_friend;
+  const show = (k) => p[k] !== undefined && p[k] !== null;
   const bn = PROFILE_COSMETICS.find((c) => c.id === p.equipped_banner);
   const bg = PROFILE_COSMETICS.find((c) => c.id === p.equipped_background);
   const stats = [["level", "Nivel", p.level], ["xp", "XP", p.xp], ["coins", "Monedas", p.coins], ["streak", "Racha", p.streak], ["completed", "Completados", p.completed]]
     .filter(([k]) => show(k)).map(([, label, val]) => `<div class="mini-stat"><b>${safe(val ?? "—")}</b>${label}</div>`).join("");
-  const bd = p.birthday && (p.birthday_privacy === "public" || (p.birthday_privacy === "friends" && isFriend)) ? `<div class="mini-stat"><b>🎂 ${safe(p.birthday.split("-").reverse().join("/"))}</b>cumpleaños</div>` : "";
+  const bd = p.birthday ? `<div class="mini-stat"><b>🎂 ${safe(p.birthday.split("-").reverse().join("/"))}</b>cumpleaños</div>` : "";
   $("friendProfileContent").innerHTML = `
-    <div class="profile-sheet-banner" style="${bn ? `background-image:url('${bn.path}')` : ""}"></div>
+    <div class="profile-sheet-banner" style="${bn ? `background-image:url(&quot;${cosmeticUrl(bn)}&quot;)` : ""}"></div>
     <div class="profile-hero"><div class="avatar large">${safe(p.avatar || "🌱")}</div><div><h2>@${safe(p.username)}</h2><div class="sub">${isFriend ? "🤝 Amistad" : "Ficha pública"}${bg ? ` · Escenario: ${safe(bg.name)}` : ""}</div></div></div>
     ${show("description") && p.description ? `<p class="profile-description">${safe(p.description)}</p>` : ""}
     <div class="mini-stats">${stats}${bd}</div>
@@ -2118,6 +2476,69 @@ async function openFriendProfile(id) {
 /* ---------------------------------------------------------
    22. Inicio
    --------------------------------------------------------- */
+function startTour() {
+  closeSheet("settingsDialog");
+  Tour.start(() => { state.tourDone = true; save(); });
+}
+
+/* ---------------------------------------------------------
+   Extras: copia de seguridad, diario/estadísticas y recorrido
+   --------------------------------------------------------- */
+function exportBackup() {
+  const data = JSON.stringify({ app: "ritual", version: 2, exportedAt: new Date().toISOString(), state }, null, 1);
+  const blob = new Blob([data], { type: "application/json" });
+  const name = `ritual-copia-${dayKey()}.json`;
+  const file = new File([blob], name, { type: "application/json" });
+  if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    navigator.share({ files: [file], title: "Copia de Ritual" }).catch(() => downloadBlob(blob, name));
+  } else downloadBlob(blob, name);
+  state.lastBackup = new Date().toISOString();
+  save();
+  toast("Copia de seguridad creada", "💾");
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try { data = JSON.parse(reader.result); } catch (_) { return alertDialog("Archivo no válido", "Ese archivo no es una copia de Ritual."); }
+    const s = data && data.state ? data.state : data;
+    if (!s || !Array.isArray(s.habits) || typeof s.totalXp !== "number") return alertDialog("Archivo no válido", "Ese archivo no es una copia de Ritual.");
+    const when = data.exportedAt ? new Date(data.exportedAt).toLocaleString("es") : "fecha desconocida";
+    confirmDialog("¿Restaurar copia?", `Se reemplazará tu progreso actual por la copia del ${when} (${s.totalXp} XP, nivel ${levelOf(s.totalXp)}).`, "Restaurar", () => {
+      state = migrate(s);
+      currentSceneId = null;
+      save(); render(); applyPrefs();
+      toast("Copia restaurada", "💾");
+    });
+  };
+  reader.readAsText(file);
+}
+
+function wireExtras() {
+  $("exportBackup").addEventListener("click", exportBackup);
+  $("importBackupInput").addEventListener("change", (e) => { const f = e.target.files?.[0]; if (f) importBackup(f); e.target.value = ""; });
+  $("startTour").addEventListener("click", startTour);
+  $("startTour2").addEventListener("click", startTour);
+  $("openReminders").addEventListener("click", () => { closeSheet("settingsDialog"); openReminders(); });
+  $("diaryTabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-diary-tab]");
+    if (!b) return;
+    ui.diaryTab = b.dataset.diaryTab;
+    setSegment("diaryTabs", "diaryTab", ui.diaryTab);
+    $("diaryCalPanel").hidden = ui.diaryTab !== "calendar";
+    $("diaryStatsPanel").hidden = ui.diaryTab !== "stats";
+    if (ui.diaryTab === "stats") renderStats();
+    FX.feedback("tick");
+  });
+  setSegment("diaryTabs", "diaryTab", "calendar");
+}
+
 function init() {
   FX.init();
   applyPrefs();
@@ -2135,6 +2556,18 @@ function init() {
   render();
   setSegment("habitTabs", "habitTab", state.habitTab);
 
+  wireExtras();
+  initSocial();
+
+  // Recorrido guiado: automático la primera vez; a quienes ya usaban Ritual se les ofrece una vez.
+  if (!state.tourDone) {
+    const fresh = !state.totalDone && !state.totalXp;
+    setTimeout(() => {
+      if (fresh) startTour();
+      else if (!state.tourOffered) { state.tourOffered = true; save(); toast("Hay un recorrido guiado nuevo", "🧭", { label: "Ver", run: startTour }); }
+    }, 900);
+  }
+
   // La música sólo puede empezar tras una interacción del usuario.
   document.addEventListener("pointerdown", () => { if (state.audio.musicOn) startMusic(); }, { once: true });
 
@@ -2149,4 +2582,4 @@ function init() {
   }
 }
 
-init();
+document.addEventListener("DOMContentLoaded", init);

@@ -1,10 +1,15 @@
-const CACHE_NAME = 'ritual-pwa-v3';
+const CACHE_NAME = 'ritual-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './fx.js',
+  './themes.js',
+  './music.js',
+  './social.js',
+  './stats.js',
+  './tour.js',
   './manifest.webmanifest',
   './icons/ritual-192.png',
   './icons/ritual-512.png',
@@ -65,5 +70,32 @@ self.addEventListener('fetch', event => {
       if (request.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
       return Response.error();
     }
+  })());
+});
+
+// Recordatorios: notificaciones push enviadas por la función ritual-reminders
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: 'Ritual', body: event.data && event.data.text() }; }
+  event.waitUntil(self.registration.showNotification(data.title || 'Ritual', {
+    body: data.body || 'Tu ritual de hoy te espera.',
+    icon: './icons/ritual-192.png',
+    badge: './icons/ritual-192.png',
+    tag: data.tag || 'ritual',
+    renotify: true,
+    vibrate: [80, 40, 80],
+    data: { url: data.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  event.waitUntil((async () => {
+    const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) {
+      if (c.url.startsWith(self.registration.scope)) { await c.focus(); return; }
+    }
+    await clients.openWindow(target);
   })());
 });

@@ -114,6 +114,7 @@
         </div>
       </div>
       <div class="tasks" id="missions"></div>
+      <div class="tasks" id="missionsDone"></div>
       <div class="tip glass">
         <b>💡 Pactos de monedas</b>
         <p>Al crear una misión puedes apostar monedas. Si la cumples a tiempo recuperas la apuesta con un 20% extra (máx. 5); si vence, se pierde.</p>
@@ -156,6 +157,11 @@
         </div>
       </div>
 
+      <div class="challenges glass" id="challengesCard">
+        <div class="section-mini"><h3>⚔️ Desafíos</h3><button type="button" class="link" id="newChallenge" hidden>＋ Desafiar</button></div>
+        <div id="challengesBody" class="list"><p class="sub">Cargando…</p></div>
+      </div>
+
       <div class="badges glass">
         <div class="section-mini"><h3>Logros</h3><button type="button" class="link" id="openAchievements">Ver todos</button></div>
         <div class="badge-row" id="badgePreview"></div>
@@ -172,6 +178,12 @@
           <div class="sub">Calendario, notas y crónica de tu progreso</div>
         </div>
       </div>
+      <div class="segmented" id="diaryTabs">
+        <span class="seg-pill" aria-hidden="true"></span>
+        <button type="button" data-diary-tab="calendar">Calendario</button>
+        <button type="button" data-diary-tab="stats">Estadísticas</button>
+      </div>
+      <div id="diaryCalPanel" class="view-sub">
       <div class="diary glass">
         <div class="diary-controls">
           <button type="button" class="icon-btn" id="diaryPrev" aria-label="Mes anterior">‹</button>
@@ -190,6 +202,8 @@
         </label>
         <div class="actions"><button type="button" class="btn" id="saveDiaryNote">Guardar nota</button></div>
       </div>
+      </div>
+      <div id="diaryStatsPanel" class="view-sub" hidden></div>
     </section>
 
     <p class="foot" id="footNote">Tus datos se guardan en este dispositivo. Sin presión: cada pequeño paso cuenta ✨</p>
@@ -211,7 +225,7 @@
   <dialog id="addDialog" class="sheet">
     <form id="habitForm" autocomplete="off" method="dialog">
       <div class="sheet-handle"></div>
-      <h2>Nuevo hábito</h2>
+      <h2 id="habitSheetTitle">Nuevo hábito</h2>
       <label class="field">Nombre<input id="habitName" maxlength="48" placeholder="Ej. Leer 10 minutos" required></label>
       <div class="field">Tipo de objetivo
         <div class="pill-select" id="habitPeriodPills">
@@ -220,6 +234,13 @@
           <button type="button" data-value="monthly">Mensual</button>
         </div>
         <input type="hidden" id="habitPeriod" value="daily">
+      </div>
+      <div class="field" id="habitDaysWrap">Días que te toca
+        <div class="day-picker" id="habitDays">
+          <button type="button" data-day="0" class="on">L</button><button type="button" data-day="1" class="on">M</button><button type="button" data-day="2" class="on">X</button><button type="button" data-day="3" class="on">J</button><button type="button" data-day="4" class="on">V</button><button type="button" data-day="5" class="on">S</button><button type="button" data-day="6" class="on">D</button>
+        </div>
+        <div class="pill-select small" id="habitDayPresets"><button type="button" data-preset="all">Todos</button><button type="button" data-preset="week">Lun a vie</button><button type="button" data-preset="weekend">Fin de semana</button></div>
+        <small>Los días que no te toca, el hábito descansa y no cuenta para tu meta ni rompe la racha.</small>
       </div>
       <label class="field"><span>Veces a completar <span id="habitRepeatPeriodLabel">hoy</span></span>
         <div class="stepper"><button type="button" data-step="-1" aria-label="Menos">−</button><input id="habitRepeats" type="number" min="1" max="50" value="1" inputmode="numeric"><button type="button" data-step="1" aria-label="Más">＋</button></div>
@@ -247,8 +268,10 @@
       <label class="field" id="customHabitPointsWrap" hidden>XP personalizada<input id="customHabitPoints" type="number" min="1" max="10000" value="20" inputmode="numeric"></label>
       <label class="field" id="habitCoinsWrap" hidden>Monedas de recompensa (0–10)<input id="habitCoins" type="number" min="0" max="10" value="0" inputmode="numeric"></label>
       <div class="actions">
+        <button type="button" class="ghost danger" id="habitDelete" hidden>Eliminar</button>
+        <span style="flex:1"></span>
         <button type="button" class="ghost" data-close>Cancelar</button>
-        <button type="submit" class="btn">Crear hábito</button>
+        <button type="submit" class="btn" id="habitSubmit">Crear hábito</button>
       </div>
     </form>
   </dialog>
@@ -517,6 +540,51 @@
     <div class="actions"><button type="button" class="ghost" data-close>Cerrar</button></div>
   </dialog>
 
+  <dialog id="revealDialog" class="sheet center reveal">
+    <div class="reveal-glow" aria-hidden="true"></div>
+    <h2 id="revealTitle">¡Nuevo huevo!</h2>
+    <div class="reveal-obj" id="revealObj"></div>
+    <div class="reveal-rarity" id="revealRarity"></div>
+    <p class="sub" id="revealText"></p>
+    <div class="actions"><button type="button" class="btn" id="revealBtn">¡Genial!</button></div>
+  </dialog>
+
+  <dialog id="remindersDialog" class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>🔔 Recordatorios</h2>
+    <p class="sub" id="remindersStatus"></p>
+    <label class="toggle"><input type="checkbox" id="remEnabled"><span class="switch"></span> Activar recordatorios</label>
+    <div id="remTimes" hidden>
+      <div class="rem-row"><label class="toggle"><input type="checkbox" id="remMorningOn"><span class="switch"></span> Mañana</label><input type="time" id="remMorning" value="09:00"></div>
+      <div class="rem-row"><label class="toggle"><input type="checkbox" id="remNightOn"><span class="switch"></span> Noche</label><input type="time" id="remNight" value="21:00"></div>
+      <p class="sub">Si ya cumpliste tu meta del día, no te molestamos. En la noche te avisamos si tu racha está en peligro.</p>
+      <button type="button" class="ghost" id="remTest" style="width:100%">Enviar notificación de prueba</button>
+    </div>
+    <div class="actions"><button type="button" class="ghost" data-close>Cerrar</button></div>
+  </dialog>
+
+  <dialog id="challengeDialog" class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>⚔️ Nuevo desafío</h2>
+    <label class="field">Amigo<select id="chFriend"></select></label>
+    <div class="field">Tipo de desafío
+      <div class="pill-select wrap" id="chTypePills">
+        <button type="button" data-value="streak" class="on">🔥 Racha compartida</button>
+        <button type="button" data-value="duel">⚔️ Duelo semanal</button>
+        <button type="button" data-value="team">🤝 Misión en equipo</button>
+      </div>
+      <input type="hidden" id="chType" value="streak">
+    </div>
+    <p class="sub" id="chTypeDesc"></p>
+    <label class="field" id="chTargetWrap" hidden>Meta de hábitos entre los dos (7 días)
+      <div class="stepper"><button type="button" data-step="-5" aria-label="Menos">−</button><input id="chTarget" type="number" min="5" max="200" value="30" inputmode="numeric"><button type="button" data-step="5" aria-label="Más">＋</button></div>
+    </label>
+    <div class="actions">
+      <button type="button" class="ghost" data-close>Cancelar</button>
+      <button type="button" class="btn" id="chSend">Enviar desafío</button>
+    </div>
+  </dialog>
+
   <dialog id="settingsDialog" class="sheet">
     <div class="sheet-handle"></div>
     <h2>Ajustes</h2>
@@ -528,6 +596,9 @@
     </div>
     <section data-settings-panel="general">
       <button type="button" class="row-btn" id="openAccount"><span>☁️ Cuenta y sincronización</span><small id="accountRowState">Sin sesión</small></button>
+      <button type="button" class="row-btn" id="openReminders"><span>🔔 Recordatorios</span><small>Avisos en el teléfono</small></button>
+      <button type="button" class="row-btn" id="startTour"><span>🧭 Recorrido guiado</span><small>Ver de nuevo</small></button>
+      <div class="row-btn backup-row"><span>💾 Copia de seguridad</span><span class="backup-actions"><button type="button" class="ghost sm" id="exportBackup">Guardar</button><label class="ghost sm upload-sm"><input type="file" id="importBackupInput" accept="application/json,.json">Cargar</label></span></div>
       <label class="toggle"><input type="checkbox" id="sfxEnabled"><span class="switch"></span> Efectos de sonido</label>
       <label class="toggle"><input type="checkbox" id="hapticsEnabled"><span class="switch"></span> Vibración al completar</label>
       <label class="toggle"><input type="checkbox" id="reduceMotion"><span class="switch"></span> Reducir animaciones</label>
@@ -535,6 +606,14 @@
     </section>
     <section data-settings-panel="music" hidden>
       <label class="toggle"><input type="checkbox" id="musicEnabled"><span class="switch"></span> Música ambiental</label>
+      <div class="field">Qué música suena
+        <div class="pill-select" id="musicModePills">
+          <button type="button" data-value="theme" class="on">🎼 Del escenario</button>
+          <button type="button" data-value="tracks">💿 Pistas clásicas</button>
+        </div>
+        <input type="hidden" id="musicMode" value="theme">
+        <small>«Del escenario» compone música en vivo que cambia con cada fondo: koto en los cerezos, caja de música en el castillo lunar, lluvia en la tormenta…</small>
+      </div>
       <label class="toggle"><input type="checkbox" id="shuffleMusic"><span class="switch"></span> Orden aleatorio</label>
       <label class="field"><span>Volumen · <span id="musicValue">18%</span></span><input id="musicVolume" type="range" min="0" max="100" value="18"></label>
       <div class="music-row">
@@ -546,6 +625,7 @@
       <audio id="ambientAudio" preload="none" playsinline></audio>
     </section>
     <section data-settings-panel="guide" hidden>
+      <button type="button" class="btn" id="startTour2" style="width:100%;margin:6px 0 4px">🧭 Iniciar recorrido guiado</button>
       <div class="guide">
         <details open><summary>Hábitos diarios, semanales y mensuales</summary><p>Elige la pestaña y pulsa ＋. Los diarios pueden repetirse varias veces al día: suma con ＋ y corrige con −. Los semanales y mensuales se completan una vez por ciclo y pueden dar monedas.</p></details>
         <details><summary>XP, nivel, racha y monedas</summary><p>Cada 100 XP subes un nivel. Tu meta diaria es completar el 60% de tus hábitos diarios: eso mantiene la racha, incuba tu huevo y da 1 moneda. Rachas de 3, 7 y 14 días dan monedas extra. Una «Recuperación de racha» de la Tienda protege automáticamente un día fallado.</p></details>
@@ -561,6 +641,11 @@
   <script src="./config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./fx.js"></script>
+  <script src="./themes.js"></script>
+  <script src="./music.js"></script>
   <script src="./app.js"></script>
+  <script src="./social.js"></script>
+  <script src="./stats.js"></script>
+  <script src="./tour.js"></script>
 </body>
 </html>
