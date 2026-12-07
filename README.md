@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://miguelionlon.github.io/Ritual-/"><strong>🔥 Abrir Ritual</strong></a> ·
-  <a href="https://discord.gg/Fffq3tang">Discord</a> ·
+  <a href="https://discord.gg/pdEtZrs6a8">Discord</a> ·
   <a href="https://miguelionlon.github.io/Ritual-/privacidad.html">Privacidad</a>
 </p>
 
@@ -27,10 +27,15 @@
 
 Ritual está en **beta cerrada** (versión 0.9). Para entrar necesitas un **código de invitación**:
 
-1. Únete al [servidor de Discord de Ritual](https://discord.gg/Fffq3tang).
+1. Únete al [servidor de Discord de Ritual](https://discord.gg/pdEtZrs6a8).
 2. En **#consigue-tu-codigo**, reacciona con 🎟️ al mensaje fijado y te llegará tu código por mensaje privado.
 3. Abre [la app](https://miguelionlon.github.io/Ritual-/) en Chrome, escribe tu código y crea tu cuenta.
 4. Instálala desde el menú ⋮ de Chrome → **Instalar app**.
+
+<p align="center">
+  <a href="https://discord.gg/pdEtZrs6a8"><img src="discord-qr.svg" alt="Código QR para unirte al Discord de Ritual" width="200"></a><br>
+  <sub>Escanea para unirte al Discord</sub>
+</p>
 
 ¿Encontraste un error o tienes una idea? En la app, ve a **Ajustes → 🐞 Enviar opinión o error**.
 
