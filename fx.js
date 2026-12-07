@@ -19,6 +19,8 @@
     fireflies: { count: 26, make: (w, h) => ({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 1.8, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10, wob: Math.random() * 6.28, tw: Math.random() * 6.28 }) },
     rain: { count: 70, make: (w, h) => ({ x: Math.random() * (w + 200) - 100, y: Math.random() * -h, r: 9 + Math.random() * 14, vx: -60, vy: 520 + Math.random() * 260 }) },
     dust: { count: 30, make: (w, h) => ({ x: Math.random() * w, y: Math.random() * h, r: 0.8 + Math.random() * 2, vx: 6 + Math.random() * 10, vy: -(2 + Math.random() * 8), wob: Math.random() * 6.28, tw: Math.random() * 6.28 }) },
+    bubbles: { count: 26, make: (w, h) => ({ x: Math.random() * w, y: h + Math.random() * h * 0.3, r: 1.5 + Math.random() * 5, vx: 0, vy: -(18 + Math.random() * 40), wob: Math.random() * 6.28 }) },
+    stars: { count: 70, make: (w, h) => ({ x: Math.random() * w, y: Math.random() * h * 0.8, r: 0.5 + Math.random() * 1.4, tw: Math.random() * 6.28, sp: 0.6 + Math.random() * 2 }) },
     snow: { count: 48, make: (w, h) => ({ x: Math.random() * w, y: -10 - Math.random() * h, r: 1 + Math.random() * 2.6, vx: (Math.random() - 0.5) * 10, vy: 16 + Math.random() * 26, wob: Math.random() * 6.28 }) },
   };
 
@@ -36,7 +38,7 @@
       const p = k.make(ambient.w, ambient.h);
       // repartir desde el inicio para que no "lleguen" todas juntas
       if (ambient.kind === "embers") p.y = Math.random() * ambient.h;
-      if (ambient.kind === "petals" || ambient.kind === "snow" || ambient.kind === "rain") p.y = Math.random() * ambient.h;
+      if (ambient.kind === "petals" || ambient.kind === "snow" || ambient.kind === "rain" || ambient.kind === "bubbles") p.y = Math.random() * ambient.h;
       return p;
     });
   }
@@ -85,12 +87,38 @@
           ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * 0.03, p.y - p.r); ctx.stroke();
           break;
         }
+        case "bubbles": {
+          p.wob += dt * 2; p.x += Math.sin(p.wob) * 14 * dt; p.y += p.vy * dt;
+          if (p.y < -20) Object.assign(p, k.make(w, h));
+          ctx.strokeStyle = `rgba(${color},0.55)`; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.stroke();
+          ctx.fillStyle = `rgba(${color},0.35)`; ctx.beginPath(); ctx.arc(p.x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.25, 0, 6.283); ctx.fill();
+          break;
+        }
+        case "stars": {
+          p.tw += dt * p.sp;
+          const a = 0.25 + (Math.sin(p.tw) * 0.5 + 0.5) * 0.75;
+          ctx.fillStyle = `rgba(${color},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+          break;
+        }
         case "snow": {
           p.wob += dt * 1.3; p.x += (p.vx + Math.sin(p.wob) * 12) * dt; p.y += p.vy * dt;
           if (p.y > h + 10) Object.assign(p, k.make(w, h), { y: -10 });
           ctx.fillStyle = `rgba(${color},0.8)`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
           break;
         }
+      }
+    }
+    // estrellas fugaces en el escenario cósmico
+    if (ambient.kind === "stars") {
+      if (!ambient.shoot && Math.random() < dt * 0.12) ambient.shoot = { x: Math.random() * w * 0.8, y: Math.random() * h * 0.4, life: 1 };
+      const s = ambient.shoot;
+      if (s) {
+        s.life -= dt * 1.4; s.x += 520 * dt; s.y += 220 * dt;
+        const g = ctx.createLinearGradient(s.x, s.y, s.x - 90, s.y - 38);
+        g.addColorStop(0, `rgba(255,255,255,${Math.max(0, s.life)})`); g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - 90, s.y - 38); ctx.stroke();
+        if (s.life <= 0) ambient.shoot = null;
       }
     }
     // relámpagos ocasionales en el escenario de tormenta
@@ -223,20 +251,37 @@
     o.connect(g).connect(c.destination);
     o.start(c.currentTime + start); o.stop(c.currentTime + start + dur + 0.05);
   }
+  // La "voz" cambia con el escenario: forma de onda, altura y acorde de victoria.
+  let V = { wave: "triangle", mul: 1, chord: [659.3, 987.8, 1318.5], arp: 0.08 };
+  function setVoice(v) { V = Object.assign({ wave: "triangle", mul: 1, chord: [659.3, 987.8, 1318.5], arp: 0.08 }, v || {}); }
+  const vol = (x) => (V.soft || V.wave === "square" || V.wave === "sawtooth" ? x * 0.45 : x);
+  function click(start = 0) {
+    const c = ac(); if (!c) return;
+    const b = c.createBuffer(1, c.sampleRate * 0.03, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const s = c.createBufferSource(), g = c.createGain(); g.gain.value = 0.12; s.buffer = b;
+    s.connect(g).connect(c.destination); s.start(c.currentTime + start);
+  }
+  function note(f, start, dur, vv) {
+    if (V.glide) { const c = ac(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(f * 0.8, c.currentTime + start); o.frequency.exponentialRampToValueAtTime(f, c.currentTime + start + 0.12); g.gain.setValueAtTime(0.0001, c.currentTime + start); g.gain.exponentialRampToValueAtTime(vv, c.currentTime + start + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + start + dur); o.connect(g).connect(c.destination); o.start(c.currentTime + start); o.stop(c.currentTime + start + dur + 0.05); return; }
+    tone(f, start, V.pluck || V.wood ? Math.min(dur, 0.35) : dur, V.wave, vol(vv));
+    if (V.bell) tone(f * 2.76, start, dur * 0.6, "sine", vv * 0.25);
+  }
   const SOUNDS = {
-    tick: () => tone(740, 0, 0.09, "triangle", 0.07),
-    undo: () => tone(330, 0, 0.12, "triangle", 0.07),
-    complete: () => { tone(659.3, 0, 0.35, "triangle", 0.1); tone(987.8, 0.08, 0.5, "triangle", 0.09); tone(1318.5, 0.16, 0.6, "sine", 0.05); },
+    tick: () => { if (V.click) click(); note(740 * V.mul, 0, 0.09, 0.07); },
+    undo: () => note(330 * V.mul, 0, 0.12, 0.07),
+    complete: () => { if (V.click) { click(); click(0.06); } V.chord.forEach((f, i) => note(f, i * V.arp, 0.4 + i * 0.1, 0.1 - i * 0.015)); },
     coin: () => { tone(1567.98, 0, 0.08, "square", 0.035); tone(2093, 0.07, 0.22, "square", 0.035); },
-    levelup: () => [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.09, 0.45, "triangle", 0.09)),
-    allDone: () => [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.07, 0.6, "sine", 0.08)),
+    levelup: () => [1, 1.26, 1.5, 2, 2.52].forEach((r, i) => note(523.25 * V.mul * r, i * 0.09, 0.45, 0.09)),
+    allDone: () => [0.75, 1, 1.26, 1.5, 2].forEach((r, i) => note(523.25 * V.mul * r, i * 0.07, 0.6, 0.08)),
     error: () => { tone(180, 0, 0.18, "sawtooth", 0.04); tone(140, 0.08, 0.2, "sawtooth", 0.04); },
-    pop: () => tone(520, 0, 0.07, "sine", 0.08),
+    pop: () => note(520 * V.mul, 0, 0.07, 0.08),
+    chest: () => { click(); [0.5, 0.63, 0.75, 1, 1.26, 1.5, 2].forEach((r, i) => note(784 * r, 0.05 + i * 0.05, 0.5, 0.06)); },
   };
   const activated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
   function sfx(name) { if (!opts.sfx || !activated()) return; try { SOUNDS[name] && SOUNDS[name](); } catch (_) { /* audio no disponible */ } }
 
-  const PATTERNS = { tick: 8, complete: [14, 40, 22], coin: [6, 30, 6], levelup: [20, 60, 20, 60, 40], error: [40, 40, 40], pop: 6, undo: 10, allDone: [30, 50, 30, 50, 60] };
+  const PATTERNS = { chest: [20, 40, 20, 40, 80], tick: 8, complete: [14, 40, 22], coin: [6, 30, 6], levelup: [20, 60, 20, 60, 40], error: [40, 40, 40], pop: 6, undo: 10, allDone: [30, 50, 30, 50, 60] };
   function haptic(name) { if (!opts.haptics || !navigator.vibrate || !activated()) return; try { navigator.vibrate(PATTERNS[name] || 10); } catch (_) {} }
 
   function feedback(name) { sfx(name); haptic(name); }
@@ -280,5 +325,5 @@
     startAmbient();
   }
 
-  window.FX = { init, configure, setAmbient, burst, confetti, floatText, ripple, sfx, haptic, feedback, countTo, still };
+  window.FX = { init, configure, setAmbient, setVoice, burst, confetti, floatText, ripple, sfx, haptic, feedback, countTo, still };
 })();
