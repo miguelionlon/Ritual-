@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0d0708">
+  <title>Política de privacidad · Ritual</title>
+  <meta name="description" content="Qué datos usa Ritual, para qué y cómo puedes pedir que se borren.">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/ritual-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      --bg: #0d0708; --text: #f7ece3; --muted: #c2aca2; --gold: #f3c77f;
+      --accent: #ef554f; --line: rgba(255, 225, 205, 0.12); --card: rgba(26, 15, 17, 0.72);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); color-scheme: dark; }
+    body {
+      margin: 0; color: var(--text);
+      font: 500 17px/1.6 "Alegreya Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(120% 50% at 50% -10%, rgba(239, 85, 79, 0.28), transparent 60%),
+        linear-gradient(160deg, #1a0b0e, #0d0708 60%, #120709) fixed;
+      min-height: 100dvh;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top, 0px)) 20px 60px; }
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+    header img { width: 52px; height: 52px; border-radius: 14px; }
+    h1, h2 { font-family: "Cinzel", Georgia, serif; letter-spacing: 0.01em; line-height: 1.25; }
+    h1 { font-size: 1.7rem; margin: 0; }
+    h2 { font-size: 1.15rem; color: var(--gold); margin: 34px 0 8px; }
+    .updated { color: var(--muted); margin: 0 0 20px; }
+    .summary { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+    .summary p { margin: 0 0 6px; }
+    .summary ul { margin: 0; padding-left: 20px; }
+    p, li { color: var(--text); }
+    li { margin: 4px 0; }
+    .muted { color: var(--muted); }
+    a { color: var(--gold); }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 700; }
+    td:first-child { font-weight: 700; width: 32%; }
+    .back {
+      display: inline-block; margin-top: 36px; padding: 12px 18px; border-radius: 999px;
+      background: var(--accent); color: #fff; text-decoration: none; font-weight: 700;
+    }
+    @media (max-width: 520px) {
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { display: none; }
+      tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+      td { border: 0; padding: 2px 0; }
+      td:first-child { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="./icons/ritual-192.png" alt="">
+    <h1>Política de privacidad</h1>
+  </header>
+  <p class="updated">Última actualización: 7 de diciembre de 2026</p>
+
+  <div class="summary">
+    <p><strong>En corto:</strong></p>
+    <ul>
+      <li>Usamos tus datos solo para que Ritual funcione: guardar tu progreso, tu perfil, tus amigos y tus recordatorios.</li>
+      <li>No mostramos publicidad, no vendemos tus datos y no usamos herramientas de rastreo.</li>
+      <li>Puedes pedir que borremos tu cuenta y todos tus datos cuando quieras.</li>
+    </ul>
+  </div>
+
+  <h2>Quién es responsable</h2>
+  <p>Ritual es una app independiente creada por Miguel, en Chile, y está en beta cerrada. Él es el responsable de tus datos. Puedes escribirle desde la misma app, en <em>Ajustes → 🐞 Enviar opinión o error</em>, o por mensaje privado en el servidor de Discord de Ritual.</p>
+
+  <h2>Qué datos usamos</h2>
+  <table>
+    <thead><tr><th>Dato</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td>Correo y contraseña</td><td>Crear tu cuenta e iniciar sesión. La contraseña se guarda cifrada y nadie puede leerla.</td></tr>
+      <tr><td>Cuenta de Google</td><td>Solo si eliges “Continuar con Google”. Google nos entrega tu correo, tu nombre y tu foto; nosotros usamos solo el correo para identificar tu cuenta.</td></tr>
+      <tr><td>Código de invitación</td><td>Saber que tu cuenta es parte de la beta y desde cuándo.</td></tr>
+      <tr><td>Tu progreso</td><td>Hábitos, días completados, nivel, XP, monedas, racha, mascota, objetos y ajustes. Se guardan en la nube para que no los pierdas y puedas usarlos en otro dispositivo.</td></tr>
+      <tr><td>Tu perfil</td><td>Nombre de usuario, avatar, descripción y, si quieres, tu cumpleaños. Tú eliges quién puede verlos: nadie, solo amigos o todos.</td></tr>
+      <tr><td>Resumen diario</td><td>XP del día, hábitos hechos, meta cumplida y racha. Se usa para las estadísticas, los retos y lo que ven tus amigos.</td></tr>
+      <tr><td>Amigos y retos</td><td>Las solicitudes de amistad, tus amigos y los retos que creas o aceptas.</td></tr>
+      <tr><td>Notificaciones</td><td>Solo si las activas: un identificador de tu navegador para enviarte avisos, las horas que elegiste y tu zona horaria.</td></tr>
+      <tr><td>Opiniones y reportes</td><td>Lo que nos escribes en el formulario, el contacto que dejes (es opcional), la versión de la app, la pantalla en la que estabas y datos del dispositivo (navegador, tamaño de pantalla y si usas la app instalada).</td></tr>
+      <tr><td>Errores de la app</td><td>Si algo falla, la app nos envía el mensaje de error con esos mismos datos técnicos, para poder arreglarlo.</td></tr>
+      <tr><td>Discord</td><td>Solo si pides tu código en Discord: tu ID y tu nombre de usuario de Discord quedan asociados al código, para no entregar dos códigos a la misma persona.</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Ritual también guarda una copia de tus datos en tu propio dispositivo para funcionar sin conexión. Al cerrar sesión, esa copia se borra del dispositivo.</p>
+
+  <h2>Lo que no hacemos</h2>
+  <ul>
+    <li>No vendemos ni arrendamos tus datos.</li>
+    <li>No mostramos anuncios ni usamos herramientas de analítica o rastreo.</li>
+    <li>No leemos tus contactos, tu ubicación, tu cámara ni tus archivos.</li>
+  </ul>
+
+  <h2>Con quién se comparten</h2>
+  <p>Para funcionar, Ritual usa estos servicios. Cada uno trata los datos con sus propias políticas:</p>
+  <ul>
+    <li><strong>Supabase</strong>: guarda la base de datos y gestiona las cuentas.</li>
+    <li><strong>GitHub Pages</strong>: publica la app. Como cualquier sitio web, puede registrar tu dirección IP al visitarla.</li>
+    <li><strong>Google</strong>: para el inicio de sesión con Google, si lo usas, y para las fuentes tipográficas de la app.</li>
+    <li><strong>El servicio de notificaciones de tu navegador</strong> (Google, Apple o Mozilla), si activas los avisos.</li>
+    <li><strong>Discord y Zapier</strong>: llevan las opiniones y los reportes de error al canal privado del equipo, y entregan los códigos de la beta.</li>
+  </ul>
+  <p>Algunos de estos servicios pueden guardar datos en servidores fuera de Chile. Solo compartiríamos tus datos con una autoridad si la ley nos obliga.</p>
+
+  <h2>Qué ven otras personas</h2>
+  <p>Otros usuarios pueden ver tu nombre de usuario y lo que tu configuración de privacidad permita: avatar, descripción, cumpleaños, nivel y racha. Tus amigos y las personas con quienes tienes un reto ven también tu avance en ese reto. Tu correo nunca se muestra.</p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <p>Tus datos se guardan mientras tengas tu cuenta. Las opiniones y los reportes de error se guardan como máximo hasta que termine la beta, y luego se borran o se anonimizan.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir en cualquier momento ver, corregir o borrar tus datos, o dejar de usar alguna función. Muchas cosas las puedes cambiar tú mismo en tu perfil y en los ajustes. Para borrar tu cuenta y todos tus datos, escríbenos por los medios de arriba y lo haremos en un plazo máximo de 30 días. Te avisaremos cuando esté hecho.</p>
+  <p>Tus datos se tratan de acuerdo con la ley chilena de protección de datos personales.</p>
+
+  <h2>Menores de edad</h2>
+  <p>Si tienes menos de 14 años, necesitas el permiso de tu madre, padre o tutor para usar Ritual.</p>
+
+  <h2>Seguridad</h2>
+  <p>La conexión con Ritual siempre va cifrada (HTTPS), y la base de datos tiene reglas para que cada persona solo pueda leer y cambiar lo que le corresponde. Ningún sistema es perfecto: si ocurre un problema de seguridad que te afecte, te avisaremos.</p>
+
+  <h2>Cambios en esta política</h2>
+  <p>Si cambiamos algo importante, lo avisaremos en la app o en el canal de anuncios de Discord antes de que empiece a aplicarse.</p>
+
+  <a class="back" href="./">← Volver a Ritual</a>
+</main>
+</body>
+</html>

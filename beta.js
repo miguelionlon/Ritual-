@@ -35,10 +35,26 @@ const APP_VERSION = "0.9.0";
   const tourRow = document.getElementById("startTour");
   if (tourRow) {
     tourRow.insertAdjacentHTML("afterend",
-      '<button type="button" class="row-btn" id="openFeedback"><span>🐞 Enviar opinión o error</span><small>Beta</small></button>');
+      '<button type="button" class="row-btn" id="openFeedback"><span>🐞 Enviar opinión o error</span><small>Beta</small></button>' +
+      '<a class="row-btn" href="./privacidad.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span>🔒 Política de privacidad</span><small>Ver</small></a>');
   }
   const settingsActions = document.querySelector("#settingsDialog > .actions");
   if (settingsActions) settingsActions.insertAdjacentHTML("beforebegin", `<p class="sub beta-version">Ritual v${APP_VERSION} · Beta</p>`);
+
+  // Aviso de privacidad en la pantalla de crear cuenta (la arma gate.js).
+  const addPrivacyNote = () => {
+    const status = document.querySelector('#betaGate [data-step="auth"] [data-status]');
+    if (!status || document.getElementById("gatePrivacyNote")) return !!status;
+    status.insertAdjacentHTML("afterend",
+      '<p class="sub" id="gatePrivacyNote" style="font-size:13px;margin:8px 0 4px">Al continuar aceptas la ' +
+      '<a href="./privacidad.html" target="_blank" rel="noopener" style="color:var(--gold)">política de privacidad</a>.</p>');
+    return true;
+  };
+  if (!addPrivacyNote()) {
+    const watch = new MutationObserver(() => { if (addPrivacyNote()) watch.disconnect(); });
+    watch.observe(document.body, { childList: true });
+    setTimeout(() => watch.disconnect(), 30000);
+  }
 
   /* ---------- Formulario de opinión ---------- */
   document.body.insertAdjacentHTML("beforeend", `
