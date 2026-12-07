@@ -8,7 +8,7 @@
 
 const Tour = (() => {
   const STEPS = [
-    { view: "today", title: "¡Bienvenido a Ritual!", text: "Aquí tus hábitos se convierten en una aventura: ganas experiencia, monedas, títulos y hasta un dragón. Te muestro todo en un minuto." },
+    { view: "today", title: "¡Bienvenido a Ritual!", text: "Aquí tus hábitos se convierten en una aventura: ganas experiencia, monedas, títulos y mascotas que crecen contigo. Te muestro todo en un minuto." },
     { view: "today", sel: "#ringWrap", title: "Tu progreso del día", text: "El anillo se llena a medida que completas tus hábitos diarios. Al llegar al 100% hay celebración." },
     { view: "today", sel: ".hero .stats", title: "XP, racha y total", text: "La XP te sube de nivel cada 100 puntos. La racha 🔥 cuenta los días seguidos en que cumples tu meta diaria (el 60% de tus hábitos)." },
     { view: "today", sel: "#questCard", title: "Misión de hoy", text: "Completa 3 hábitos en el día y ganas 30 XP extra." },
@@ -19,7 +19,7 @@ const Tour = (() => {
     { view: "missions", sel: ".bottom-nav [data-nav='missions']", title: "Misiones", text: "Objetivos puntuales con fecha, como «ordenar el escritorio». Puedes apostar monedas en un pacto para comprometerte más." },
     { view: "hero", sel: "#profileCard", title: "Tu ficha", text: "Tu nivel, rango y títulos. Toca el avatar para ver la ficha completa o editarla." },
     { view: "hero", sel: ".tiles", title: "Tu equipo", text: "Mascotas, tienda, colección, inventario, escenarios y amigos. Todo lo que ganas se gasta o se luce aquí." },
-    { view: "hero", sel: "#petShowcase", title: "Tu mascota", text: "Cada día que cumples tu meta, tu huevo se incuba un poco. Hay huevos comunes, raros, épicos, legendarios y míticos." },
+    { view: "hero", sel: "#petShowcase", title: "Tu mascota", text: "Cada día que cumples tu meta, tu huevo se agrieta un poco hasta eclosionar, y después tu mascota crece. Hay cinco mascotas, una por rareza, y tu compañera te da un poder." },
     { view: "hero", sel: "#challengesCard", title: "Desafíos", text: "Reta a tus amigos: racha compartida, duelo semanal de XP o misión en equipo." },
     { view: "diary", sel: "#diaryTabs", title: "Diario y estadísticas", text: "El calendario guarda todo lo que haces. En Estadísticas ves tu constancia del año, tus mejores días y cómo va cada hábito." },
     { view: "today", sel: "#coinChip", title: "Monedas", text: "Se ganan al cumplir metas, rachas y logros. Tócalas para ir a la tienda." },
