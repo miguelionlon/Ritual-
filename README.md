@@ -1,46 +1,91 @@
-# Ritual
+<p align="center">
+  <img src="icons/ritual-512.png" alt="Ritual" width="120">
+</p>
 
-Ritual convierte tus hábitos diarios en una aventura. Organiza metas, gana experiencia, reúne títulos, incuba mascotas y registra tu progreso en el Diario del Aventurero.
+<h1 align="center">Ritual</h1>
 
-## Qué incluye
+<p align="center">
+  <strong>Tus hábitos diarios convertidos en una aventura.</strong><br>
+  Gana experiencia, sube de nivel, incuba mascotas y desafía a tus amigos.
+</p>
 
-- **Hoy**: anillo de progreso del día, racha, misión diaria y hábitos diarios, semanales y mensuales (con repeticiones).
-- **Misiones**: objetivos puntuales con fecha y pactos de monedas opcionales.
-- **Aventurero**: ficha con banner, nivel y rango, tienda, colección, inventario, mascotas, escenarios y amigos.
-- **Diario**: calendario con días cumplidos, eventos y notas.
-- **Escenarios**: cada fondo cambia la imagen, las partículas (brasas, pétalos, luciérnagas, lluvia con relámpagos, polvo dorado, nieve) y el color de toda la app.
-- Efectos al completar (ráfagas, confeti, XP flotante), sonidos sintetizados y vibración, todo desactivable en Ajustes.
-- **Horario por hábito**: elige qué días te toca cada hábito; los demás días descansa sin romper la racha.
-- **Mascotas por rareza**: Brotín (común), Búho arcano (raro), Grifo (épico), Fénix (legendario) y Kitsune (mítico). Cada una tiene 8 etapas de 8 cuadros (`pet/<mascota>.webp`) y un poder si es tu compañera. Los huevos se ganan con rachas, cofres semanales, logros y desafíos.
-- **Logros por categoría** (bronce, plata y oro) con monedas, huevos y títulos.
-- **Estadísticas**: mapa de constancia, días de la semana, porcentaje por hábito y totales por mes.
-- **Desafíos con amigos**: racha compartida, duelo semanal de XP y misión en equipo.
-- **Recordatorios push** en el teléfono (requiere cuenta).
-- **Música generada** en vivo según el escenario, además de las pistas clásicas.
-- **Recorrido guiado** y **copia de seguridad** (exportar e importar).
-- Funciona sin conexión (PWA) y se puede sincronizar con una cuenta de Supabase.
+<p align="center">
+  <a href="https://miguelionlon.github.io/Ritual-/"><strong>🔥 Abrir Ritual</strong></a> ·
+  <a href="https://miguelionlon.github.io/Ritual-/privacidad.html">Privacidad</a>
+</p>
 
-## Estructura
+<p align="center">
+  <img src="cosmetics/banners/lava-volcan.png" alt="Banner del Reino volcánico" width="32%">
+  <img src="cosmetics/banners/castillo-cerezos.png" alt="Banner del Jardín de cerezos" width="32%">
+  <img src="cosmetics/banners/aurora-helada.png" alt="Banner de la Aurora helada" width="32%">
+</p>
+
+---
+
+## 🧪 Beta cerrada
+
+Ritual está en **beta cerrada** (versión 0.9). Para entrar necesitas un **código de invitación**:
+
+1. Únete al servidor de Discord de Ritual.
+2. En **#consigue-tu-codigo**, reacciona con 🎟️ al mensaje fijado y te llegará tu código por mensaje privado.
+3. Abre [la app](https://miguelionlon.github.io/Ritual-/) en Chrome, escribe tu código y crea tu cuenta.
+4. Instálala desde el menú ⋮ de Chrome → **Instalar app**.
+
+¿Encontraste un error o tienes una idea? En la app, ve a **Ajustes → 🐞 Enviar opinión o error**.
+
+## ✨ Qué puedes hacer
+
+- **Hábitos y misiones**: hábitos diarios, semanales o mensuales, con los días que te tocan, y misiones con fecha.
+- **Progreso de aventurero**: XP, niveles, rangos, monedas, rachas, logros y títulos.
+- **Mascotas**: incuba huevos y míralas crecer en 8 etapas. Hay 5 especies por rareza: Brotín, Búho arcano, Grifo, Fénix y Kitsune. Tu compañera te da un poder.
+- **Escenarios**: cada uno cambia el fondo, las partículas, la música y el color de toda la app.
+- **Amigos y desafíos**: racha compartida, duelo semanal de XP y misión en equipo.
+- **Diario y estadísticas**: calendario, mapa de constancia y porcentaje por hábito.
+- **Recordatorios** en el teléfono, a la hora que elijas.
+- **Funciona sin conexión** y se instala como app.
+
+## 🗺️ Lo que viene
+
+- Iniciar sesión con Google.
+- Versión para Android en la Play Store.
+- Más mascotas, escenarios y desafíos.
+
+---
+
+## 🛠️ Para desarrolladores
+
+App web progresiva (PWA) en JavaScript sin frameworks, publicada en GitHub Pages, con Supabase para las cuentas y la base de datos.
 
 | Archivo | Contenido |
 | --- | --- |
 | `index.html` | Estructura de la app y diálogos |
 | `styles.css` | Estilos y temas |
 | `app.js` | Lógica del juego, render, cuenta y amigos |
+| `session.js` | Cierre de sesión: guarda en la nube y deja el dispositivo limpio |
+| `beta.js` | Etiqueta Beta, formulario de opiniones y registro de errores |
+| `gate.js` | Acceso a la beta: código de invitación y cuenta obligatoria |
 | `fx.js` | Partículas, confeti, sonido y vibración |
-| `themes.js` | Escenarios: colores, fuentes, voces y fondos dibujados en SVG |
+| `themes.js` | Escenarios: colores, fuentes y fondos |
 | `music.js` | Música generativa por escenario |
-| `pets.js` | Mascotas: especies, etapas, cuadros de la hoja y poderes |
+| `pets.js` | Mascotas: especies, etapas y poderes |
 | `social.js` | Recordatorios push, estadísticas diarias y desafíos |
 | `stats.js` | Estadísticas del Diario |
 | `tour.js` | Recorrido guiado |
+| `privacidad.html` | Política de privacidad |
 | `sw.js` | Caché sin conexión |
 | `config.js` | URL y clave **pública** de Supabase |
 
-Los datos se guardan en `localStorage` con la clave `ritual-routine-v1`; el formato es compatible con versiones anteriores.
+Los scripts se cargan en este orden y comparten variables globales: `config.js`, Supabase, `fx.js`, `themes.js`, `music.js`, `pets.js`, `app.js`, `session.js`, `beta.js`, `gate.js`, `social.js`, `stats.js` y `tour.js`.
 
-## Servidor (Supabase)
+**Supabase**
 
-- `get_ritual_public_profile`: devuelve solo los datos de la ficha que cada persona decidió compartir.
-- `ritual_daily_stats`, `ritual_challenges` y `respond_ritual_challenge`: desafíos entre amigos.
-- `ritual_push_subscriptions` y la función `ritual-reminders` (llamada por `pg_cron` cada 10 minutos): recordatorios push.
+- Las tablas de progreso, perfiles y amigos solo aceptan cuentas que estén en la beta (`is_beta_member()`).
+- Los códigos de invitación se validan en el servidor con `check_beta_code` y `redeem_beta_code`.
+- `ritual_feedback` y `ritual_errors` reciben opiniones y errores. La app puede enviarlos, pero no leerlos.
+- Recordatorios push: `ritual_push_subscriptions` y la función `ritual-reminders`, que `pg_cron` llama cada 10 minutos.
+
+Al publicar un cambio en `main`, se anuncia solo en el canal #anuncios de Discord. Si no quieres anunciarlo, agrega `[sin anuncio]` al mensaje del cambio.
+
+---
+
+<p align="center">Hecho en Chile 🇨🇱 por Miguel</p>
