@@ -71,19 +71,9 @@ const ACHIEVEMENTS = [
   { icon: "✨", name: "Rutina maestra", req: "Completa todos tus hábitos diarios en un día", check: (s) => !!s.perfectDays },
   { icon: "🗓️", name: "Semana firme", req: "Racha de 7 días", check: (s) => (s.bestStreak || s.streak) >= 7 },
   { icon: "🗺️", name: "Explorador", req: "Completa 5 misiones generales", check: (s) => s.completedMissions >= 5 },
-  { icon: "🐉", name: "Domador", req: "Haz eclosionar tu primer dragón", check: (s) => s.petSystem.pets.length >= 1 },
+  { icon: "🐣", name: "Primera eclosión", req: "Haz eclosionar tu primera mascota", check: (s) => s.petSystem.pets.length >= 1 },
   { icon: "👑", name: "Mil XP", req: "Consigue 1000 XP", check: (s) => s.totalXp >= 1000 },
 ];
-
-/* Etapas del huevo según la fracción de incubación completada. */
-const EGG_STAGES = [
-  { at: 0, name: "Huevo", art: "pet/egg1.png" },
-  { at: 0.25, name: "Primeras grietas", art: "pet/egg2.png" },
-  { at: 0.5, name: "Huevo agrietado", art: "pet/egg3.png" },
-  { at: 0.75, name: "A punto de eclosionar", art: "pet/egg4.png" },
-  { at: 1, name: "¡Eclosionó!", art: "pet/egg5.png" },
-];
-const DRAGON_GOAL = 15;
 
 /* Rarezas de huevo: días de incubación, color y cómo se ve. */
 const RARITY = {
@@ -114,7 +104,7 @@ const ENCOURAGE = {
   none: ["Cada hábito completado suma experiencia. ¡Tú puedes!", "Empieza por el más pequeño: el impulso hace el resto.", "Hoy es un buen día para avanzar un paso."],
   some: ["¡Buen ritmo! Sigue así.", "Vas encendiendo la llama. Uno más.", "Cada marca cuenta. ¡Adelante!"],
   goal: ["Meta diaria cumplida: tu racha está a salvo. 🔥", "¡Meta cumplida! Lo que sumes ahora es extra."],
-  all: ["¡Rutina completada! Hoy has cumplido contigo. 🎉", "Día perfecto. Tu dragón está orgulloso. 🐉"],
+  all: ["¡Rutina completada! Hoy has cumplido contigo. 🎉", "Día perfecto. Tu mascota está orgullosa. 🐾"],
 };
 
 /* ---------------------------------------------------------
@@ -256,11 +246,14 @@ function migrate(s) {
   ps.lastDailyProgress = ps.lastDailyProgress || {};
   ps.claimedStreakMilestones = ps.claimedStreakMilestones || {};
   if (!ps.eggs.length && !ps.pets.length) {
-    ps.eggs.push({ id: "dragon-egg-initial", species: "dragon", progress: 0, createdAt: dayKey(), source: "initial" });
+    ps.eggs.push({ id: "egg-initial", species: "brotin", rarity: "comun", progress: 0, createdAt: dayKey(), source: "initial" });
   }
   if (!ps.activeEggIds.length && ps.eggs.length) ps.activeEggIds = [ps.eggs[0].id];
-  ps.eggs.forEach((e) => { e.rarity = RARITY[e.rarity] ? e.rarity : "comun"; e.goal = e.goal || RARITY[e.rarity].days; });
-  ps.pets.forEach((d) => { d.sprite = (d.sprite || "dragon-stage1.svg").replace(".svg", ".png"); d.rarity = RARITY[d.rarity] ? d.rarity : "comun"; });
+  ps.eggs.forEach((e) => { e.rarity = RARITY[e.rarity] ? e.rarity : "comun"; e.goal = e.goal || RARITY[e.rarity].days; if (!SPECIES[e.species]) e.species = SPECIES_BY_RARITY[e.rarity]; });
+  // Los dragones se retiraron del juego: se eliminan los que ya nacieron.
+  ps.pets = ps.pets.filter((d) => SPECIES[d.species]);
+  ps.pets.forEach((d) => { d.rarity = SPECIES[d.species].rarity; d.growth = Math.min(PET_MAX, d.growth || 0); });
+  if (!ps.pets.some((d) => d.id === ps.companionId)) ps.companionId = ps.pets[0]?.id || "";
   ps.initialized = true;
   return s;
 }
@@ -495,6 +488,16 @@ function closeDay(key) {
     state.history[key] = true;
     return;
   }
+  // Poder del Fénix: protege la racha una vez al mes, antes de gastar una recuperación.
+  if (companionPower()?.shield && state.streak > 0 && state.phoenixMonth !== key.slice(0, 7)) {
+    state.phoenixMonth = key.slice(0, 7);
+    state.history[key] = "protected";
+    state.lastDone = key;
+    state.lastValidDay = key;
+    logEvent("El Fénix protegió tu racha: día salvado", "streak-protection");
+    setTimeout(() => toast("El Fénix renació y protegió tu racha", "🔥"), 800);
+    return;
+  }
   const rescue = state.inventory.find((u) => u.itemId === "streak-recovery" && !u.redeemedAt);
   if (rescue && state.streak > 0) {
     rescue.redeemedAt = new Date().toISOString();
@@ -565,7 +568,8 @@ function onDailyGoalReached() {
   if (!state.petSystem.lastDailyProgress[state.date]) {
     state.petSystem.lastDailyProgress[state.date] = true;
     progressActiveEggs(1);
-    growPetDragons(1);
+    growPets(1);
+    if (companionPower()?.coin) addCoins(companionPower().coin, `Poder de ${speciesOf(companion()).name}`, speciesOf(companion()).icon);
   }
   if (state.lastDone !== state.date) {
     const yesterday = addDays(state.date, -1);
@@ -613,8 +617,9 @@ function bumpHabit(id, btn) {
       state.totalDone++;
       state.maxCombo = (state.maxCombo || 0) + 1;
       bumpCategory(h.category, 1);
-      logEvent(`Completaste el hábito: ${h.name}`, "habit-complete", h.xp, 0, h.id);
-      gainXp(h.xp, btn);
+      h.xpAwarded = withPetBonus(h.xp, h.category);
+      logEvent(`Completaste el hábito: ${h.name}`, "habit-complete", h.xpAwarded, 0, h.id);
+      gainXp(h.xpAwarded, btn);
       completeFx(btn);
       const doneNow = dailyDoneCount();
       if (doneNow >= dailyGoalCount()) onDailyGoalReached();
@@ -628,12 +633,12 @@ function bumpHabit(id, btn) {
     c.progress = Math.min(h.targetRepeats || 1, (c.progress || 0) + 1);
     const label = h.period === "weekly" ? "semanal" : "mensual";
     if (c.progress >= (h.targetRepeats || 1)) {
-      Object.assign(c, { done: true, rewardPaid: true, xp: h.xp, coins: h.coins || 0, completedAt: new Date().toISOString() });
+      Object.assign(c, { done: true, rewardPaid: true, xp: withPetBonus(h.xp, h.category), coins: h.coins || 0, completedAt: new Date().toISOString() });
       state.totalDone++;
       state.periodicCompleted++;
       bumpCategory(h.category, 1);
-      logEvent(`Completaste la misión ${label}: ${h.name}`, "periodic-complete", h.xp, c.coins, h.id);
-      gainXp(h.xp, btn);
+      logEvent(`Completaste la misión ${label}: ${h.name}`, "periodic-complete", c.xp, c.coins, h.id);
+      gainXp(c.xp, btn);
       completeFx(btn);
       if (c.coins) addCoins(c.coins, `Misión ${label}`);
     } else {
@@ -681,11 +686,12 @@ function minusHabit(id) {
   h.repeatsToday--;
   h.done = h.repeatsToday >= target;
   if (wasDone && !h.done) {
-    gainXp(-h.xp);
+    const xpBack = h.xpAwarded ?? h.xp;
+    gainXp(-xpBack);
     state.totalDone = Math.max(0, state.totalDone - 1);
     state.maxCombo = Math.max(0, (state.maxCombo || 0) - 1);
     bumpCategory(h.category, -1);
-    logEvent(`Desmarcaste el hábito diario: ${h.name}`, "habit-uncheck", -h.xp, 0, h.id);
+    logEvent(`Desmarcaste el hábito diario: ${h.name}`, "habit-uncheck", -xpBack, 0, h.id);
   } else logEvent(`Quitaste una repetición de ${h.name}; ahora ${h.repeatsToday}/${target}`, "habit-repeat");
   FX.feedback("undo");
   save();
@@ -765,13 +771,14 @@ function completeMission(id, btn) {
   state.missions.splice(i, 1);
   state.totalDone++;
   state.completedMissions++;
-  logEvent(`Completaste ${m.type === "challenge" ? "el desafío especial" : "la misión general"}: ${m.name}`, "mission-complete", m.xp, 0);
-  gainXp(m.xp, btn);
+  const mxp = withPetBonus(m.xp, null);
+  logEvent(`Completaste ${m.type === "challenge" ? "el desafío especial" : "la misión general"}: ${m.name}`, "mission-complete", mxp, 0);
+  gainXp(mxp, btn);
   completeFx(btn);
   const challengeCoins = m.type === "challenge" && awardCoinsOnce("challenge:" + m.id, 3, "Desafío especial") ? 3 : 0;
-  state.missionArchive.unshift({ mission: before, completedAt: new Date().toISOString(), day: today, xp: m.xp, coinsGained: state.coins - coinsBefore, challengeCoins });
+  state.missionArchive.unshift({ mission: before, completedAt: new Date().toISOString(), day: today, xp: mxp, coinsGained: state.coins - coinsBefore, challengeCoins });
   state.missionArchive = state.missionArchive.slice(0, 30);
-  toast(`¡Misión completada! +${m.xp} XP`, "🏆", { label: "Deshacer", run: () => uncompleteMission(before.id) });
+  toast(`¡Misión completada! +${mxp} XP`, "🏆", { label: "Deshacer", run: () => uncompleteMission(before.id) });
   checkRewards();
   save();
   const card = btn?.closest(".task");
@@ -828,12 +835,6 @@ function cancelPact(id) {
    9. Mascotas
    --------------------------------------------------------- */
 const eggGoal = (e) => e.goal || RARITY[e.rarity || "comun"].days;
-function eggStage(e) {
-  const f = e.progress / eggGoal(e);
-  let st = EGG_STAGES[0];
-  for (const s of EGG_STAGES) if (f >= s.at) st = s;
-  return st;
-}
 const rarityOf = (x) => RARITY[x?.rarity] || RARITY.comun;
 const rarityTag = (x) => `<span class="tag rarity ${rarityOf(x).cls}">${rarityOf(x).name}</span>`;
 
@@ -841,7 +842,7 @@ const rarityTag = (x) => `<span class="tag rarity ${rarityOf(x).cls}">${rarityOf
 function giveEgg(rarity, reason, silent) {
   const r = RARITY[rarity] ? rarity : "comun";
   const ps = state.petSystem;
-  const egg = { id: "egg-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6), species: "dragon", rarity: r, goal: RARITY[r].days, progress: 0, createdAt: dayKey(), source: reason };
+  const egg = { id: "egg-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6), species: SPECIES_BY_RARITY[r], rarity: r, goal: RARITY[r].days, progress: 0, createdAt: dayKey(), source: reason };
   ps.eggs.push(egg);
   if (ps.activeEggIds.length < ps.incubatorSlots) ps.activeEggIds.push(egg.id);
   logEvent(`Recibiste un huevo ${RARITY[r].name}: ${reason}`, "egg");
@@ -870,8 +871,8 @@ function showNextReveal() {
   d.dataset.stage = item.kind === "chest" ? "closed" : "egg";
   d.className = `sheet center reveal ${r.cls}`;
   $("revealTitle").textContent = item.kind === "chest" ? "¡Cofre semanal!" : "¡Nuevo huevo!";
-  $("revealText").textContent = item.kind === "chest" ? "Cumpliste 5 días esta semana. Toca el cofre para abrirlo." : item.reason;
-  $("revealObj").innerHTML = item.kind === "chest" ? '<span class="chest">🎁</span>' : `<img class="egg-img ${r.cls}" src="pet/egg1.png" alt="">`;
+  $("revealText").textContent = item.kind === "chest" ? "Cumpliste 5 días esta semana. Toca el cofre para abrirlo." : `${item.reason}. Dentro hay un ${SPECIES[SPECIES_BY_RARITY[item.rarity]].name}.`;
+  $("revealObj").innerHTML = item.kind === "chest" ? '<span class="chest">🎁</span>' : spriteHtml({ rarity: item.rarity, progress: 0, goal: 1 }, 140, true);
   $("revealRarity").textContent = item.kind === "chest" ? "" : r.name;
   $("revealRarity").style.color = r.color;
   $("revealBtn").textContent = item.kind === "chest" ? "Abrir" : "¡Genial!";
@@ -912,8 +913,8 @@ function revealAction() {
       d.className = `sheet center reveal ${R.cls}`;
       d.dataset.stage = "egg";
       $("revealTitle").textContent = "¡Dentro había un huevo!";
-      $("revealText").textContent = `Incubación: ${egg.goal} días con meta cumplida.`;
-      $("revealObj").innerHTML = `<img class="egg-img ${R.cls}" src="pet/egg1.png" alt="">`;
+      $("revealText").textContent = `Huevo de ${speciesOf(egg).name}. Incubación: ${egg.goal} días con meta cumplida.`;
+      $("revealObj").innerHTML = spriteHtml(egg, 140, true);
       $("revealRarity").textContent = R.name;
       $("revealRarity").style.color = R.color;
       $("revealBtn").textContent = "¡Genial!";
@@ -932,23 +933,24 @@ function progressActiveEggs(n = 1) {
     if (e.progress >= eggGoal(e)) {
       ps.eggs = ps.eggs.filter((x) => x.id !== e.id);
       ps.activeEggIds = ps.activeEggIds.filter((id) => id !== e.id);
-      ps.pets.push({ id: "dragon-" + Date.now(), species: "dragon", rarity: e.rarity || "comun", number: ps.pets.length + 1, bornAt: dayKey(), growth: 0, stage: 1, stageName: "bebé", sprite: "dragon-stage1.png" });
-      logEvent(`Eclosionó el dragón ${ps.pets.length} (${rarityOf(e).name})`, "pet-hatch");
-      setTimeout(() => { toast(`¡Eclosionó un dragón ${rarityOf(e).name.toLowerCase()}!`, "🐉"); FX.confetti(90); FX.feedback("levelup"); }, 1200);
+      const sp = speciesOf(e);
+      const pet = { id: "pet-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6), species: speciesId(e), rarity: sp.rarity, number: ps.pets.length + 1, bornAt: dayKey(), growth: 0 };
+      ps.pets.push(pet);
+      if (!companion()) ps.companionId = pet.id;
+      logEvent(`Eclosionó ${sp.name} (${rarityOf(e).name})`, "pet-hatch");
+      setTimeout(() => { toast(`¡Eclosionó ${sp.name}!`, sp.icon); FX.confetti(90); FX.feedback("levelup"); }, 1200);
     }
   });
   if (!ps.activeEggIds.length && ps.eggs.length) ps.activeEggIds = [ps.eggs[0].id];
   if ($("petsDialog").open) renderPets();
 }
 
-function growPetDragons(n = 1) {
+function growPets(n = 1) {
   state.petSystem.pets.forEach((d) => {
-    const before = d.stage || 1;
-    d.growth = Math.min(DRAGON_GOAL, (d.growth || 0) + n);
-    d.stage = d.growth >= DRAGON_GOAL ? 3 : d.growth >= 8 ? 2 : 1;
-    d.stageName = ["", "bebé", "adolescente", "adulto"][d.stage];
-    d.sprite = `dragon-stage${d.stage}.png`;
-    if (d.stage > before) setTimeout(() => toast(`El dragón ${d.number} creció: ahora es ${d.stageName}`, "🐲"), 1600);
+    const before = petFrame(d).stage;
+    d.growth = Math.min(PET_MAX, (d.growth || 0) + n);
+    const fr = petFrame(d);
+    if (fr.stage > before) setTimeout(() => toast(`${speciesOf(d).name} creció: ahora es ${fr.stageName.toLowerCase()}`, speciesOf(d).icon), 1600);
   });
 }
 
@@ -1038,7 +1040,7 @@ function renderToday() {
   $("ringWrap").classList.toggle("complete", all > 0 && done === all);
   FX.countTo($("ringPct"), pct, "%");
   $("progressText").textContent = `${done} de ${all}`;
-  FX.countTo($("todayXp"), daily.filter((h) => h.done).reduce((a, h) => a + h.xp, 0));
+  FX.countTo($("todayXp"), daily.filter((h) => h.done).reduce((a, h) => a + (h.xpAwarded ?? h.xp), 0));
   FX.countTo($("streak"), state.streak);
   $("streak").closest(".stat").classList.toggle("hot", state.lastDone === state.date && state.streak > 0);
   FX.countTo($("totalDone"), state.totalDone);
@@ -1164,28 +1166,28 @@ function renderHero() {
   $("nextLevel").textContent = lv >= MAX_LEVEL ? "Nivel máximo" : `${within} / ${XP_PER_LEVEL} XP`;
   $("equippedTitles").innerHTML = state.equippedTitles.map((t) => `<span class="title-chip">🏷️ ${safe(t)}</span>`).join("") || '<span class="sub">Sin títulos equipados</span>';
   const ps = state.petSystem;
-  $("tilePets").textContent = `${ps.pets.length} 🐉 · ${ps.eggs.length} 🥚`;
+  $("tilePets").textContent = `${ps.pets.length} 🐾 · ${ps.eggs.length} 🥚`;
   const invCount = state.inventory.filter((u) => !u.redeemedAt).length;
   $("tileInv").textContent = `${invCount} ${invCount === 1 ? "artículo" : "artículos"}`;
 
-  // mascota destacada
+  // mascota destacada: la compañera; si no hay, el huevo que se incuba
   const egg = ps.eggs.find((e) => ps.activeEggIds.includes(e.id));
-  const pet = ps.pets[ps.pets.length - 1];
-  const sImg = $("petShowcaseImg");
-  RARITY_ORDER.forEach((r) => sImg.classList.remove(RARITY[r].cls));
-  if (egg) {
-    const st = eggStage(egg);
-    sImg.src = st.art; sImg.classList.add(rarityOf(egg).cls);
-    $("petShowcaseName").textContent = `Huevo ${rarityOf(egg).name.toLowerCase()}${st.name !== "Huevo" ? " · " + st.name : ""}`;
+  const pet = companion() || ps.pets[ps.pets.length - 1];
+  const stageBtn = $("petStageBtn");
+  if (pet) {
+    const fr = petFrame(pet), sp = speciesOf(pet);
+    stageBtn.innerHTML = spriteHtml(pet, 96, false);
+    $("petShowcaseName").textContent = `${sp.name} · ${fr.stageName} ${fr.col + 1}/8`;
+    $("petShowcaseText").textContent = fr.next ? `Compañera: ${sp.powerText}. Día ${pet.growth || 0} de ${fr.next} para la siguiente etapa.` : `Compañera: ${sp.powerText}. ¡Forma final alcanzada!`;
+    $("petShowcaseFill").style.width = (fr.next ? ((pet.growth - fr.lo) / (fr.hi - fr.lo)) * 100 : 100) + "%";
+  } else if (egg) {
+    const fr = eggFrame(egg);
+    stageBtn.innerHTML = spriteHtml(egg, 96, true);
+    $("petShowcaseName").textContent = `Huevo de ${speciesOf(egg).name} · ${fr.stageName}`;
     $("petShowcaseText").textContent = `Incubación ${egg.progress}/${eggGoal(egg)}. Cumple tu meta diaria para que avance.`;
     $("petShowcaseFill").style.width = (egg.progress / eggGoal(egg)) * 100 + "%";
-  } else if (pet) {
-    sImg.src = "pet/" + pet.sprite; sImg.classList.add(rarityOf(pet).cls);
-    $("petShowcaseName").textContent = `Dragón ${rarityOf(pet).name.toLowerCase()} · ${pet.stageName}`;
-    $("petShowcaseText").textContent = `Crecimiento ${pet.growth || 0}/${DRAGON_GOAL}.`;
-    $("petShowcaseFill").style.width = ((pet.growth || 0) / DRAGON_GOAL) * 100 + "%";
   } else {
-    $("petShowcaseImg").src = "pet/egg1.png";
+    stageBtn.innerHTML = '<span class="pet-empty">🥚</span>';
     $("petShowcaseName").textContent = "Incubadora vacía";
     $("petShowcaseText").textContent = "Elige un huevo en Mascotas para incubarlo.";
     $("petShowcaseFill").style.width = "0%";
@@ -1319,7 +1321,7 @@ function renderShop() {
       shopCard({ title: "Tercer espacio para títulos", price: 60, tags: `<span class="tag ${state.extraTitleSlot ? "ok" : ""}">${state.extraTitleSlot ? "Desbloqueado" : "Compra única"}</span>`, action: state.extraTitleSlot ? "" : '<button type="button" class="btn sm" data-act="buy-slot">Comprar</button>' }) +
       shopCard({ title: "Segunda plaza de incubación", price: 60, tags: `<span class="tag ${state.petSystem.incubatorSlots > 1 ? "ok" : ""}">${state.petSystem.incubatorSlots > 1 ? "Desbloqueado" : "Incuba 2 huevos a la vez"}</span>`, action: state.petSystem.incubatorSlots > 1 ? "" : '<button type="button" class="btn sm" data-act="buy-incubator">Comprar</button>' }) +
       "<h3>Huevos</h3>" +
-      shopCard({ title: "🥚 Huevo común", price: EGG_SHOP_PRICE, tags: `<span>${state.eggPurchases[wk] ? "Ya compraste uno esta semana" : "1 por semana"}</span>`, desc: "Se incuba en 20 días con meta cumplida. Los huevos raros o mejores solo se ganan con constancia.", action: `<button type="button" class="btn sm" data-act="buy-egg" ${state.eggPurchases[wk] ? "disabled" : ""}>Comprar</button>` }) +
+      shopCard({ title: "🥚 Huevo de Brotín (común)", price: EGG_SHOP_PRICE, tags: `<span>${state.eggPurchases[wk] ? "Ya compraste uno esta semana" : "1 por semana"}</span>`, desc: "Se incuba en 20 días con meta cumplida. Los huevos de las demás mascotas solo se ganan con constancia.", action: `<button type="button" class="btn sm" data-act="buy-egg" ${state.eggPurchases[wk] ? "disabled" : ""}>Comprar</button>` }) +
       "<h3>Objetos de apoyo</h3>" +
       shopCard({ title: "🛡️ Recuperación de racha", price: 7, tags: `<span>En inventario: ${unused}/2</span><span>Esta semana: ${boughtWeek}/2</span>`, desc: "Si al cerrar el día no cumples tu meta, se consume sola y protege tu racha.", action: `<button type="button" class="btn sm" data-act="buy-recovery" ${unused >= 2 || boughtWeek >= 2 ? "disabled" : ""}>Comprar</button>` }) +
       shopCard({ title: "✏️ Cambio de nombre público", price: 25, tags: `<span class="tag ${state.profile.nameChangeVoucher ? "ok" : ""}">${state.profile.nameChangeVoucher ? "Guardado" : "Un cambio extra"}</span>`, action: state.profile.nameChangeVoucher ? "" : '<button type="button" class="btn sm" data-act="buy-name-change">Comprar</button>' });
@@ -1428,19 +1430,24 @@ function renderPets() {
   setSegment("petTabs", "petTab", ps.tab);
   const box = $("petsContent");
   if (ps.tab === "pets") {
-    box.innerHTML = ps.pets.length
-      ? ps.pets.map((d) => `<article class="task"><img class="pet-egg-img ${rarityOf(d).cls}" src="pet/${safe(d.sprite)}" alt=""><div class="taskmain"><div class="title">Dragón ${d.number}</div><div class="meta">${rarityTag(d)}<span class="tag">${safe(d.stageName || "bebé")}</span>${d.bornAt ? `<span>Nació el ${fmtDate(d.bornAt, { day: "numeric", month: "short" })}</span>` : ""}</div><div class="bar"><div class="fill" style="width:${((d.growth || 0) / DRAGON_GOAL) * 100}%"></div></div><div class="sub" style="margin-top:4px">Crecimiento ${d.growth || 0}/${DRAGON_GOAL}</div></div></article>`).join("")
-      : '<div class="empty"><b>🐉</b>Aún no ha eclosionado ningún dragón. ¡Sigue incubando!</div>';
+    const sorted = ps.pets.slice().sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
+    box.innerHTML = sorted.length
+      ? '<p class="sub">Tu compañera te da su poder. Cada mascota crece 1 día por cada día con tu meta cumplida.</p>' + sorted.map((d) => {
+          const fr = petFrame(d), sp = speciesOf(d), on = d.id === ps.companionId;
+          const pct = fr.next ? ((d.growth - fr.lo) / (fr.hi - fr.lo)) * 100 : 100;
+          return `<article class="task pet-card ${on ? "companion" : ""}">${spriteHtml(d, 84, false)}<div class="taskmain"><div class="title">${safe(sp.name)}</div><div class="meta">${rarityTag(d)}<span class="tag">${fr.stageName} ${fr.col + 1}/8</span>${on ? '<span class="tag gold">⭐ Compañera</span>' : ""}</div><div class="bar"><div class="fill" style="width:${pct}%"></div></div><div class="sub" style="margin-top:4px">${fr.next ? `Día ${d.growth || 0} de ${fr.next} para la siguiente etapa` : "Forma final alcanzada"} · ${safe(sp.powerText)}</div>${on ? "" : `<div style="margin-top:10px"><button type="button" class="btn sm" data-act="companion" data-id="${safe(d.id)}">Elegir como compañera</button></div>`}</div></article>`;
+        }).join("")
+      : '<div class="empty"><b>🐾</b>Aún no ha eclosionado ninguna mascota. ¡Sigue incubando!</div>';
     return;
   }
   const list = ps.tab === "eggs" ? ps.eggs : ps.eggs.filter((e) => ps.activeEggIds.includes(e.id));
   const sorted = list.slice().sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
   box.innerHTML = `<p class="sub">${ps.activeEggIds.length}/${ps.incubatorSlots} plazas de incubación en uso · +1 punto por día con meta cumplida.</p>` +
-    (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Cómo consigo huevos?</summary><p>🟢 Común: Tienda o cofre semanal · 🔵 Raro: racha de 7 días, cofre o duelos · 🟣 Épico: racha de 14, logros de plata · 🟡 Legendario: racha de 30, logros de oro · 🌈 Mítico: racha de 100 o todos los logros.</p></details>` : "") +
+    (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Qué mascota sale de cada huevo?</summary><p>${RARITY_ORDER.map((r) => { const sp = SPECIES[SPECIES_BY_RARITY[r]]; return `<b>${RARITY[r].name}</b> → ${sp.icon} ${sp.name} (${RARITY[r].days} días): ${sp.powerText}`; }).join("<br>")}<br><br>Cómo se consiguen: común en la Tienda o el cofre semanal · raro con racha de 7 días, cofre o duelos · épico con racha de 14 o logros de plata · legendario con racha de 30 o logros de oro · mítico con racha de 100 o todos los logros.</p></details>` : "") +
     (sorted.length
       ? sorted.map((e) => {
-          const st = eggStage(e), on = ps.activeEggIds.includes(e.id);
-          return `<article class="task"><img class="pet-egg-img ${rarityOf(e).cls}" src="${st.art}" alt=""><div class="taskmain"><div class="title">Huevo ${safe(rarityOf(e).name.toLowerCase())}</div><div class="meta">${rarityTag(e)}<span class="tag ${on ? "gold" : ""}">${on ? "🔥 Incubando" : "Guardado"}</span><span>${e.progress}/${eggGoal(e)}</span></div><div class="bar"><div class="fill" style="width:${(e.progress / eggGoal(e)) * 100}%"></div></div>${ps.tab === "eggs" ? `<div style="margin-top:10px"><button type="button" class="${on ? "ghost" : "btn"} sm" data-act="incubate" data-id="${safe(e.id)}">${on ? "Retirar" : "Incubar"}</button></div>` : ""}</div></article>`;
+          const fr = eggFrame(e), on = ps.activeEggIds.includes(e.id);
+          return `<article class="task">${spriteHtml(e, 76, true)}<div class="taskmain"><div class="title">Huevo de ${safe(speciesOf(e).name)}</div><div class="meta">${rarityTag(e)}<span class="tag ${on ? "gold" : ""}">${on ? "🔥 Incubando" : "Guardado"}</span><span>${fr.stageName} · ${e.progress}/${eggGoal(e)}</span></div><div class="bar"><div class="fill" style="width:${(e.progress / eggGoal(e)) * 100}%"></div></div>${ps.tab === "eggs" ? `<div style="margin-top:10px"><button type="button" class="${on ? "ghost" : "btn"} sm" data-act="incubate" data-id="${safe(e.id)}">${on ? "Retirar" : "Incubar"}</button></div>` : ""}</div></article>`;
         }).join("")
       : '<div class="empty"><b>🥚</b>No hay huevos aquí.</div>');
 }
@@ -1872,6 +1879,13 @@ const ACTIONS = {
     state.equippedTitles.push(b.dataset.name); save(); renderCollection(); render(); FX.feedback("tick");
   },
   "title-off": (b) => { state.equippedTitles = state.equippedTitles.filter((t) => t !== b.dataset.name); save(); renderCollection(); render(); },
+  companion: (b) => {
+    const p = state.petSystem.pets.find((x) => x.id === b.dataset.id);
+    if (!p) return;
+    state.petSystem.companionId = p.id;
+    save(); renderPets(); render(); FX.feedback("complete");
+    toast(`${speciesOf(p).name} es tu compañera: ${speciesOf(p).powerText}`, speciesOf(p).icon);
+  },
   incubate: (b) => {
     const ps = state.petSystem, id = b.dataset.id;
     if (ps.activeEggIds.includes(id)) ps.activeEggIds = ps.activeEggIds.filter((x) => x !== id);
@@ -2183,7 +2197,7 @@ function wireOpeners() {
     if (!done.length) return toast("No hay progreso diario que reiniciar hoy", "🌙");
     confirmDialog("¿Reiniciar el día?", "Se desmarcarán tus hábitos diarios de hoy y se descontará su XP.", "Reiniciar", () => {
       done.forEach((h) => {
-        if (h.done) { gainXp(-h.xp); state.totalDone = Math.max(0, state.totalDone - 1); }
+        if (h.done) { gainXp(-(h.xpAwarded ?? h.xp)); state.totalDone = Math.max(0, state.totalDone - 1); }
         h.repeatsToday = 0; h.done = false;
       });
       state.maxCombo = 0;
