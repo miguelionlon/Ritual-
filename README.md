@@ -1,6 +1,6 @@
 # Ritual
 
-Ritual convierte tus hábitos diarios en una aventura. Organiza metas, gana experiencia, reúne títulos, incuba dragones y registra tu progreso en el Diario del Aventurero.
+Ritual convierte tus hábitos diarios en una aventura. Organiza metas, gana experiencia, reúne títulos, incuba mascotas y registra tu progreso en el Diario del Aventurero.
 
 ## Qué incluye
 
@@ -11,7 +11,7 @@ Ritual convierte tus hábitos diarios en una aventura. Organiza metas, gana expe
 - **Escenarios**: cada fondo cambia la imagen, las partículas (brasas, pétalos, luciérnagas, lluvia con relámpagos, polvo dorado, nieve) y el color de toda la app.
 - Efectos al completar (ráfagas, confeti, XP flotante), sonidos sintetizados y vibración, todo desactivable en Ajustes.
 - **Horario por hábito**: elige qué días te toca cada hábito; los demás días descansa sin romper la racha.
-- **Huevos por rareza** (común, raro, épico, legendario y mítico) que se ganan con rachas, cofres semanales, logros y desafíos.
+- **Mascotas por rareza**: Brotín (común), Búho arcano (raro), Grifo (épico), Fénix (legendario) y Kitsune (mítico). Cada una tiene 8 etapas de 8 cuadros (`pet/<mascota>.webp`) y un poder si es tu compañera. Los huevos se ganan con rachas, cofres semanales, logros y desafíos.
 - **Logros por categoría** (bronce, plata y oro) con monedas, huevos y títulos.
 - **Estadísticas**: mapa de constancia, días de la semana, porcentaje por hábito y totales por mes.
 - **Desafíos con amigos**: racha compartida, duelo semanal de XP y misión en equipo.
@@ -30,6 +30,7 @@ Ritual convierte tus hábitos diarios en una aventura. Organiza metas, gana expe
 | `fx.js` | Partículas, confeti, sonido y vibración |
 | `themes.js` | Escenarios: colores, fuentes, voces y fondos dibujados en SVG |
 | `music.js` | Música generativa por escenario |
+| `pets.js` | Mascotas: especies, etapas, cuadros de la hoja y poderes |
 | `social.js` | Recordatorios push, estadísticas diarias y desafíos |
 | `stats.js` | Estadísticas del Diario |
 | `tour.js` | Recorrido guiado |
