@@ -1,7 +1,10 @@
-const CACHE_NAME = 'ritual-pwa-v2';
+const CACHE_NAME = 'ritual-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
+  './styles.css',
+  './app.js',
+  './fx.js',
   './manifest.webmanifest',
   './icons/ritual-192.png',
   './icons/ritual-512.png',
@@ -11,9 +14,9 @@ const APP_SHELL = [
   './pet/egg3.png',
   './pet/egg4.png',
   './pet/egg5.png',
-  './pet/dragon-stage1.svg',
-  './pet/dragon-stage2.svg',
-  './pet/dragon-stage3.svg',
+  './pet/dragon-stage1.png',
+  './pet/dragon-stage2.png',
+  './pet/dragon-stage3.png',
   './cosmetics/backgrounds/reino-volcanico.jpg',
   './cosmetics/backgrounds/jardin-cerezo.jpg',
   './cosmetics/backgrounds/castillo-lunar.jpg',
