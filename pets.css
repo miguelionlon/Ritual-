@@ -1,0 +1,10 @@
+/* Mascotas: un cuadro de la hoja de sprites, con aura y leve crecimiento según el avance */
+.sprite { position: relative; display: inline-block; flex: none; width: var(--sz); height: var(--sz); }
+.sprite::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, rgba(var(--aura), calc(0.12 + var(--p) * 0.38)), transparent 68%); filter: blur(2px); }
+.sprite i { position: absolute; inset: 0; background-image: var(--sheet); background-size: calc(var(--sz) * 8) calc(var(--sz) * 8); background-position: calc(var(--c) * var(--sz) * -1) calc(var(--r) * var(--sz) * -1); background-repeat: no-repeat; transform: scale(calc(0.97 + var(--p) * 0.05)); transform-origin: 50% 92%; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45)); }
+.pet-stage .sprite i { animation: idle 3.4s ease-in-out infinite; }
+.pet-stage.wiggle .sprite i { animation: wiggle 0.6s var(--spring); }
+.reveal-obj .sprite i { animation: pop-in 0.7s var(--spring); }
+.pet-empty { font-size: 52px; }
+.task .sprite { margin: -6px -4px; }
+.pet-card.companion { border-color: rgba(243, 199, 127, 0.55); box-shadow: 0 0 18px rgba(243, 199, 127, 0.18); }
