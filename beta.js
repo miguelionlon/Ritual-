@@ -196,18 +196,11 @@ const APP_VERSION = "0.9.1";
   inv.src = "./invite.js";
   document.body.appendChild(inv);
 
-  // Funciones en prueba (ánimo): solo con ?lab=1 en este dispositivo; ?lab=0 las apaga.
-  try {
-    const q = new URLSearchParams(location.search).get("lab");
-    if (q === "1") localStorage.setItem("ritual-lab", "1");
-    if (q === "0") localStorage.removeItem("ritual-lab");
-    window.RitualLab = { on: localStorage.getItem("ritual-lab") === "1" };
-    // La prueba de IA se retiró: borra la clave que haya quedado guardada en este teléfono.
-    localStorage.removeItem("ritual-ai"); localStorage.removeItem("ritual-ai-ok");
-  } catch (_) { window.RitualLab = { on: false }; }
-  if (window.RitualLab.on) {
-    const mood = document.createElement("script");
-    mood.src = "./mood.js";
-    document.body.appendChild(mood);
-  }
+  // Estado de ánimo (mood.js).
+  const mood = document.createElement("script");
+  mood.src = "./mood.js";
+  document.body.appendChild(mood);
+
+  // Limpia restos de pruebas anteriores guardados en el teléfono.
+  try { ["ritual-lab", "ritual-ai", "ritual-ai-ok"].forEach((k) => localStorage.removeItem(k)); } catch (_) { /* nada */ }
 })();

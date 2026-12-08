@@ -1,15 +1,13 @@
 /* =========================================================
-   Ritual — estado de ánimo (fase de prueba)
+   Ritual — estado de ánimo
    · Marca tu ánimo varias veces al día: 5 niveles + etiquetas.
    · Se guarda en el diario de cada día (state.diary[día].moods)
      y se sincroniza con tu cuenta como el resto del progreso.
      Nunca aparece en el perfil ni lo ven tus amigos.
    · Resumen del día, relación ánimo–hábitos (con 7+ días de
      datos) y un mensaje de cuidado si varios días van muy mal.
-   Solo se activa con el interruptor de pruebas (ver lab.js).
    ========================================================= */
 (() => {
-  if (!window.RitualLab?.on) return;
   const $id = (x) => document.getElementById(x);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -187,9 +185,7 @@
       (sum ? `<div class="mood-summary">${sum}</div>` : "") +
       weekBars(key) +
       (ins ? `<div class="mood-summary">${ins}</div>` : "") +
-      (isToday && needsCare() ? careHtml() : "") +
-      `<div id="moodAiSlot"></div>`;
-    window.RitualMood?.onDiaryPainted?.(key, box);
+      (isToday && needsCare() ? careHtml() : "");
   }
 
   function paint() { paintToday(); paintDiary(); }
@@ -214,6 +210,4 @@
     window.render = function () { const r = base.apply(this, arguments); try { paint(); } catch (_) { /* no romper la app */ } return r; };
   }
   paint();
-
-  window.RitualMood = { moodsOf, daySummary, emoji, label, avg, paint };
 })();
