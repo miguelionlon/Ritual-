@@ -6,7 +6,7 @@
    la app solo puede enviar, nunca leer.
    Carga después de app.js y usa sus globales.
    ========================================================= */
-const APP_VERSION = "0.9.0";
+const APP_VERSION = "0.9.1";
 
 (() => {
   const device = () => {
@@ -190,4 +190,9 @@ const APP_VERSION = "0.9.0";
   const waitClient = setInterval(() => { if (client()) { clearInterval(waitClient); flush(); } }, 1000);
   setTimeout(() => clearInterval(waitClient), 60000);
   window.addEventListener("online", flush);
+
+  // Invitaciones y racha compartida (invite.js).
+  const inv = document.createElement("script");
+  inv.src = "./invite.js";
+  document.body.appendChild(inv);
 })();
