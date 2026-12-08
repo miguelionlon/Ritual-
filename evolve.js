@@ -21,6 +21,41 @@
   const hasPx = (x) => !!SHEETS[speciesId(x)];
   const $e = (id) => document.getElementById(id);
 
+  /* ---------- Colección ---------- */
+  // Mascotas planeadas por rareza (37 en total); las que aún no tienen dibujo salen como «Pronto».
+  const TOTALS = { comun: 12, raro: 9, epico: 7, legendario: 5, mitico: 4 };
+  const TOTAL_ALL = Object.values(TOTALS).reduce((a, b) => a + b, 0);
+  const FEM = { comun: "común", raro: "rara", epico: "épica", legendario: "legendaria", mitico: "mítica" };
+  const PLURAL = { comun: "Comunes", raro: "Raras", epico: "Épicas", legendario: "Legendarias", mitico: "Míticas" };
+  const REWARDS = {
+    comun: { title: "Cuidador de Mascotas", chest: "raro" },
+    raro: { title: "Domador de Bestias", chest: "epico" },
+    epico: { title: "Señor de lo Épico", chest: "legendario" },
+    legendario: { title: "Leyenda Viviente", chest: "mitico" },
+    mitico: { title: "Guardián Mítico", chest: null },
+  };
+  const ALL_TITLE = "Maestro de Bestias";
+  const collectedIn = (s, r) => Object.keys(s.petSystem?.collected || {}).filter((id) => SPECIES[id]?.rarity === r).length;
+  const collectedAll = (s) => Object.keys(s.petSystem?.collected || {}).filter((id) => SPECIES[id]).length;
+  // Títulos del álbum (gratis al completar cada rareza), en la tienda de títulos junto a los demás.
+  if (typeof SPECIAL_TITLES !== "undefined" && !SPECIAL_TITLES.some((t) => t.name === ALL_TITLE)) {
+    Object.entries(REWARDS).forEach(([r, w]) => SPECIAL_TITLES.push({ name: w.title, price: 0, req: `Reunir las ${TOTALS[r]} mascotas ${PLURAL[r].toLowerCase()} del álbum`, check: (s) => collectedIn(s, r) >= TOTALS[r] }));
+    SPECIAL_TITLES.push({ name: ALL_TITLE, price: 0, req: `Reunir las ${TOTAL_ALL} mascotas del álbum`, check: (s) => collectedAll(s) >= TOTAL_ALL });
+  }
+  // Al completar una rareza: un cofre de la rareza siguiente (una sola vez).
+  function grantCollectionRewards(ps) {
+    ps.collectionRewards = ps.collectionRewards || {};
+    let any = false;
+    RARITY_ORDER.forEach((r) => {
+      if (ps.collectionRewards[r] || collectedIn(state, r) < TOTALS[r]) return;
+      ps.collectionRewards[r] = true; any = true;
+      const w = REWARDS[r];
+      if (w.chest) (ps.chests = ps.chests || []).push({ id: "chest-album-" + r, kind: "premio", look: w.chest });
+      setTimeout(() => toast(`¡Completaste las mascotas ${PLURAL[r].toLowerCase()}! Título «${w.title}»${w.chest ? ` y un cofre ${RARITY[w.chest].name.toLowerCase()}` : ""}.`, "🏆"), 1800);
+    });
+    return any;
+  }
+
   /* ---------- Etapas ---------- */
   // Etapa a la que PUEDE llegar (según incubación o días de crecimiento).
   function eggTarget(e) {
@@ -58,6 +93,10 @@
       ps.eggs = ps.eggs.filter((e) => e.id !== "egg-initial");
       ps.activeEggIds = ps.activeEggIds.filter((id) => id !== "egg-initial"); changed = true;
     }
+    // Álbum: toda especie que hayas tenido (huevo o mascota) queda registrada.
+    ps.collected = ps.collected || {};
+    [...ps.eggs, ...ps.pets].forEach((x) => { if (SPECIES[x.species] && !ps.collected[x.species]) { ps.collected[x.species] = true; changed = true; } });
+    if (grantCollectionRewards(ps)) changed = true;
     ps.eggs.forEach((e) => { if (!e.stage) { e.stage = Math.min(3, eggTarget(e)); changed = true; } });
     ps.pets.forEach((p) => { if (!p.stage) { p.stage = petTarget(p); changed = true; } });
     return changed;
@@ -278,15 +317,16 @@
   </dialog>`);
 
   let chestBusy = false, chestDone = null;
+  const chestName = (ch) => ch.kind === "bienvenida" ? "🎁 Cofre de bienvenida" : `🎁 Cofre ${RARITY[ch.look]?.name.toLowerCase() || ""}`;
   function openChestDialog() {
     const ch = (state.petSystem.chests || [])[0];
     if (!ch) return;
     chestDone = null;
     $e("chestDialog").className = "sheet center reveal";
-    $e("chestTitle").textContent = "🎁 Cofre de bienvenida";
+    $e("chestTitle").textContent = chestName(ch);
     $e("chestObj").innerHTML = chestEl(ch.look, "idle", 192);
     $e("chestStage").textContent = "";
-    $e("chestText").textContent = "Dentro está el huevo de una mascota: puede salir común… ¡o hasta mítica! Toca el cofre para abrirlo.";
+    $e("chestText").textContent = ch.kind === "bienvenida" ? "Dentro está el huevo de una mascota: puede salir común… ¡o hasta mítica! Toca el cofre para abrirlo." : `Dentro está el huevo de una mascota ${FEM[ch.look]}. Toca el cofre para abrirlo.`;
     $e("chestBtn").textContent = "Abrir"; $e("chestBtn").disabled = false;
     openSheet("chestDialog");
   }
@@ -294,14 +334,15 @@
     const ps = state.petSystem, ch = (ps.chests || [])[0];
     if (!ch || chestBusy) return;
     chestBusy = true; $e("chestBtn").disabled = true;
-    const got = roll(WELCOME_ODDS);
+    const got = roll(ch.kind === "bienvenida" ? WELCOME_ODDS : [[ch.look, 100]]);
     const sp = SPECIES[got.species], r = RARITY[got.rarity];
-    const egg = { id: "egg-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6), species: got.species, rarity: got.rarity, goal: r.days, progress: 0, stage: 1, createdAt: dayKey(), source: "Cofre de bienvenida" };
+    const egg = { id: "egg-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6), species: got.species, rarity: got.rarity, goal: r.days, progress: 0, stage: 1, createdAt: dayKey(), source: chestName(ch).replace("🎁 ", "") };
     // Se guarda antes de la animación, para que cerrar la app a medias no pierda el premio.
     ps.chests = ps.chests.slice(1);
     ps.eggs.push(egg);
     if (ps.activeEggIds.length < ps.incubatorSlots) ps.activeEggIds.push(egg.id);
-    logEvent(`Abriste el cofre de bienvenida: huevo de ${sp.name} (${r.name})`, "chest");
+    (ps.collected = ps.collected || {})[got.species] = true;
+    logEvent(`Abriste el ${chestName(ch).replace("🎁 ", "").toLowerCase()}: huevo de ${sp.name} (${r.name})`, "chest");
     save();
     FX.feedback("chest");
     $e("chestObj").innerHTML = chestEl(ch.look, "abrir", 192);
@@ -317,6 +358,7 @@
       const o = $e("chestObj").getBoundingClientRect();
       FX.burst(o.left + o.width / 2, o.top + o.height / 2, 20 + RARITY_ORDER.indexOf(got.rarity) * 15);
       chestBusy = false; chestDone = true;
+      if ((ps.chests || []).length) $e("chestBtn").textContent = "¡A incubar! (te queda otro cofre)";
       render(); if ($e("petsDialog").open) renderPets();
     };
     setTimeout(finish, 1700);
@@ -324,16 +366,78 @@
   $e("chestObj").addEventListener("click", () => { if (!chestDone) openChest(); });
   $e("chestBtn").addEventListener("click", () => { if (chestDone) closeSheet("chestDialog"); else openChest(); });
 
+  // Huevos de rachas, logros, duelos, tienda y cofre semanal: la mascota también sale al azar dentro de su rareza.
+  const baseGive = window.giveEgg;
+  window.giveEgg = function (rarity, reason, silent) {
+    const egg = baseGive(rarity, reason, true);
+    const ps = state.petSystem, pool = speciesIn(egg.rarity);
+    const have = (id) => ps.pets.some((p) => p.species === id) || ps.eggs.some((e) => e !== egg && e.species === id);
+    if (pool.length) egg.species = pick(pool.map((id) => [id, have(id) ? 1 : 10]));
+    egg.stage = 1;
+    (ps.collected = ps.collected || {})[egg.species] = true;
+    if (!silent) queueReveal({ kind: "egg", rarity: egg.rarity, reason, species: egg.species });
+    return egg;
+  };
+  // El aviso de huevo nuevo de app.js nombra la mascota fija de cada rareza: se le muestra la que salió.
+  const baseShow = window.showNextReveal;
+  window.showNextReveal = function () {
+    const item = typeof revealQueue !== "undefined" ? revealQueue[0] : null;
+    if (!item?.species) return baseShow.apply(this, arguments);
+    const prev = SPECIES_BY_RARITY[item.rarity];
+    SPECIES_BY_RARITY[item.rarity] = item.species;
+    try { return baseShow.apply(this, arguments); } finally { SPECIES_BY_RARITY[item.rarity] = prev; }
+  };
+
   // Aviso en Hoy mientras haya un cofre sin abrir.
   const quest0 = $e("questCard");
-  quest0?.insertAdjacentHTML("beforebegin", `<button type="button" class="chest-card glass" id="chestCard" hidden>${chestEl("comun", "idle", 56)}<div><b>¡Tienes un cofre de mascota!</b><small>Ábrelo para descubrir tu primera mascota</small></div><span>›</span></button>`);
+  quest0?.insertAdjacentHTML("beforebegin", `<button type="button" class="chest-card glass" id="chestCard" hidden>${chestEl("comun", "idle", 56)}<div><b>¡Tienes un cofre de mascota!</b><small id="chestCardText">Ábrelo para descubrir qué mascota te sale</small></div><span>›</span></button>`);
   $e("chestCard")?.addEventListener("click", openChestDialog);
+
+  /* ---------- Álbum ---------- */
+  document.head.insertAdjacentHTML("beforeend", `<style>
+    .album-head { margin: 4px 0 12px; }
+    .album-head b { font: 800 20px/1.2 var(--display); color: var(--gold); }
+    .album-rar { margin: 16px 0 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .album-rar b { font-size: 15px; }
+    .album-prize { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+    .album-prize.done { color: var(--gold); }
+    .album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .album-cell { display: grid; justify-items: center; gap: 2px; padding: 8px 2px 6px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); text-align: center; font-size: 11px; line-height: 1.2; min-height: 92px; }
+    .album-cell.have { background: rgba(var(--accent-rgb), .1); }
+    .album-cell .sprite { margin: 0; }
+    .album-cell .q { width: 56px; height: 56px; display: grid; place-items: center; font: 800 26px/1 var(--display); color: rgba(255,255,255,.25); }
+    .sprite.sil em { filter: brightness(0); opacity: .7; animation: none; }
+    .sprite.sil::before { display: none; }
+  </style>`);
+  $e("petTabs")?.insertAdjacentHTML("beforeend", '<button type="button" data-pet-tab="album">Álbum</button>');
+
+  function renderAlbum(box) {
+    const ps = state.petSystem, col = ps.collected || {}, have = collectedAll(state);
+    let html = `<div class="album-head"><b>Colección ${have}/${TOTAL_ALL}</b><div class="bar" style="margin-top:6px"><div class="fill" style="width:${(have / TOTAL_ALL) * 100}%"></div></div><p class="sub" style="margin-top:6px">Las que aún no tienes aparecen en negro. Completa cada rareza para ganar su título y un cofre.</p></div>`;
+    RARITY_ORDER.forEach((r) => {
+      const ids = speciesIn(r), n = collectedIn(state, r), w = REWARDS[r], done = n >= TOTALS[r];
+      html += `<div class="album-rar"><b>${PLURAL[r]}</b><span class="tag rarity ${RARITY[r].cls}">${n}/${TOTALS[r]}</span></div>`;
+      html += `<div class="album-prize ${done ? "done" : ""}">${done ? "✅" : "🏆"} Premio: título «${w.title}»${w.chest ? ` + cofre ${RARITY[w.chest].name.toLowerCase()}` : ""}</div><div class="album-grid">`;
+      ids.forEach((id) => {
+        const got = !!col[id];
+        const mine = ps.pets.find((p) => p.species === id) || ps.eggs.find((e) => e.species === id);
+        const fake = { species: id, rarity: r, stage: 1 };
+        const sprite = got && mine ? spriteHtml(mine, 56, !!ps.eggs.includes(mine)) : got ? pxHtml(fake, 56, 0, false) : pxHtml(fake, 56, 7, false).replace('class="sprite px', 'class="sprite sil px');
+        html += `<div class="album-cell ${got ? "have" : ""}">${sprite}<span>${got ? safe(SPECIES[id].name) : "???"}</span></div>`;
+      });
+      for (let i = ids.length; i < TOTALS[r]; i++) html += '<div class="album-cell"><span class="q">?</span><span>Pronto</span></div>';
+      html += "</div>";
+    });
+    html += `<div class="album-prize ${have >= TOTAL_ALL ? "done" : ""}" style="margin-top:14px">${have >= TOTAL_ALL ? "✅" : "👑"} Las ${TOTAL_ALL}: título «${ALL_TITLE}»</div>`;
+    box.innerHTML = html;
+  }
 
   /* ---------- Lista de mascotas y huevos ---------- */
   window.renderPets = function () {
     const ps = state.petSystem;
     setSegment("petTabs", "petTab", ps.tab);
     const box = $e("petsContent");
+    if (ps.tab === "album") { renderAlbum(box); return; }
     if (ps.tab === "pets") {
       const sorted = ps.pets.slice().sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
       box.innerHTML = sorted.length
@@ -366,7 +470,8 @@
     box.querySelector(".chest-open")?.remove();
     const hasChest = (ps.chests || []).length > 0;
     if ($e("chestCard")) $e("chestCard").hidden = !hasChest;
-    if (hasChest) $e("petShowcaseFill").parentElement.insertAdjacentHTML("afterend", '<button type="button" class="btn sm evo-btn chest-open">🎁 Abrir cofre de bienvenida</button>');
+    if (hasChest && $e("chestCardText")) $e("chestCardText").textContent = ps.chests.length > 1 ? `Tienes ${ps.chests.length} cofres por abrir` : `${chestName(ps.chests[0]).replace("🎁 ", "")}: ábrelo para ver qué mascota te sale`;
+    if (hasChest) $e("petShowcaseFill").parentElement.insertAdjacentHTML("afterend", `<button type="button" class="btn sm evo-btn chest-open">${chestName(ps.chests[0])}: abrir</button>`);
     const egg = ps.eggs.find((e) => ps.activeEggIds.includes(e.id));
     const pet = companion() || ps.pets[ps.pets.length - 1];
     const readyEgg = ps.eggs.find((e) => eggReady(e));
