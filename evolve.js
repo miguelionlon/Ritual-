@@ -35,8 +35,8 @@
     mitico: { title: "Guardián Mítico", chest: null },
   };
   const ALL_TITLE = "Maestro de Bestias";
-  const collectedIn = (s, r) => Object.keys(s.petSystem?.collected || {}).filter((id) => SPECIES[id]?.rarity === r).length;
-  const collectedAll = (s) => Object.keys(s.petSystem?.collected || {}).filter((id) => SPECIES[id]).length;
+  const collectedIn = (s, r) => Object.keys(s.petSystem?.collected || {}).filter((id) => SPECIES[id]?.rarity === r && !SPECIES[id].exclusive).length;
+  const collectedAll = (s) => Object.keys(s.petSystem?.collected || {}).filter((id) => SPECIES[id] && !SPECIES[id].exclusive).length;
   // Títulos del álbum (gratis al completar cada rareza), en la tienda de títulos junto a los demás.
   if (typeof SPECIAL_TITLES !== "undefined" && !SPECIAL_TITLES.some((t) => t.name === ALL_TITLE)) {
     Object.entries(REWARDS).forEach(([r, w]) => SPECIAL_TITLES.push({ name: w.title, price: 0, req: `Reunir las ${TOTALS[r]} mascotas ${PLURAL[r].toLowerCase()} del álbum`, check: (s) => collectedIn(s, r) >= TOTALS[r] }));
@@ -277,7 +277,7 @@
   /* ---------- Cofres ---------- */
   // Probabilidad de cada rareza en el cofre de bienvenida (%).
   const WELCOME_ODDS = [["comun", 70], ["raro", 20], ["epico", 7], ["legendario", 2.5], ["mitico", 0.5]];
-  const speciesIn = (r) => Object.keys(SPECIES).filter((id) => SPECIES[id].rarity === r && SPECIES[id].px);
+  const speciesIn = (r) => Object.keys(SPECIES).filter((id) => SPECIES[id].rarity === r && SPECIES[id].px && !SPECIES[id].exclusive);
   function owned(id) { const ps = state.petSystem; return ps.pets.some((p) => p.species === id) || ps.eggs.some((e) => e.species === id); }
   function pick(weighted) {
     const total = weighted.reduce((a, [, w]) => a + w, 0);
@@ -498,4 +498,9 @@
     return r;
   };
   render();
+
+  // Cosas del creador (título, fondo, mascota exclusiva y panel) y regalos/eventos para todos.
+  const cr = document.createElement("script");
+  cr.src = "./creator.js";
+  document.body.appendChild(cr);
 })();
