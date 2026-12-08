@@ -60,6 +60,9 @@ const SPECIES = {
     power: { shield: true }, powerText: "Protege tu racha 1 vez al mes" },
   kitsune: { name: "Kitsune", rarity: "mitico", px: "pet/kitsune.webp", aura: "160,215,255", icon: "🦊",
     power: { all: true, pct: 10, coin: 1 }, powerText: "+10% XP en todo y +1 moneda por meta cumplida" },
+  // Exclusiva del creador de Ritual: no sale en cofres ni cuenta para el álbum.
+  kitsune_celestial: { name: "Kitsune Celestial", rarity: "mitico", exclusive: true, px: "pet/kitsune.webp", aura: "255,210,110", icon: "✨",
+    power: { all: true, pct: 15, coin: 2 }, powerText: "+15% XP en todo y +2 monedas por meta cumplida" },
 };
 const SPECIES_BY_RARITY = { comun: "brotin", raro: "buho", epico: "grifo", legendario: "fenix", mitico: "kitsune" };
 const EGG_STAGE_NAMES = ["Huevo", "Primeras grietas", "Agrietado", "A punto de eclosionar"];
