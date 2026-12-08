@@ -1,0 +1,283 @@
+/* =========================================================
+   Ritual — evolución de mascotas en 8 etapas
+   1 Huevo · 2 Grietas · 3 A punto de nacer · 4 Eclosión
+   5 Bebé · 6 Joven · 7 Despertar · 8 Forma final
+   · El huevo avanza con la incubación y la mascota con sus días
+     de crecimiento, pero NUNCA cambia sola: cuando llega al tope
+     aparece el botón «Evolucionar ✨» (o «Eclosionar 🐣») y al
+     tocarlo se ve la animación de evolución.
+   · Brotín y Búho usan las hojas pixel art de pixel-pets.js
+     (8 bucles + 7 transiciones de 8 cuadros de 64×64).
+     Las demás especies siguen con su hoja anterior hasta tener
+     la suya.
+   Carga después de app.js y pets.js y reemplaza sus funciones
+   de mascotas.
+   ========================================================= */
+(() => {
+  const NAMES = ["Huevo", "Grietas", "A punto de nacer", "Eclosión", "Bebé", "Joven", "Despertar", "Forma final"];
+  const SHEETS = window.PIXEL_PETS || {};
+  const hasPx = (x) => !!SHEETS[speciesId(x)];
+  const $e = (id) => document.getElementById(id);
+
+  /* ---------- Etapas ---------- */
+  // Etapa a la que PUEDE llegar (según incubación o días de crecimiento).
+  function eggTarget(e) {
+    const g = eggGoal(e), pr = e.progress || 0;
+    if (pr >= g) return 4;
+    return Math.min(3, 1 + Math.floor((pr / g) * 3));
+  }
+  function petTarget(p) {
+    const g = p.growth || 0;
+    let st = 4;
+    for (let i = 1; i < GROWTH.length; i++) if (g >= GROWTH[i]) st = 4 + i;
+    return Math.min(8, st);
+  }
+  // Etapa que se ve (solo sube al tocar el botón).
+  const eggStage = (e) => Math.max(1, Math.min(3, e.stage || 1));
+  const petStage = (p) => Math.max(4, Math.min(8, p.stage || 4));
+  const eggReady = (e) => eggTarget(e) > eggStage(e);
+  const petReady = (p) => petTarget(p) > petStage(p);
+
+  // Primera vez: lo que ya tenías queda en la etapa que le corresponde.
+  // También corre en cada render, por si el progreso llega de la nube sin etapas.
+  function migrate() {
+    const ps = typeof state !== "undefined" && state.petSystem;
+    if (!ps) return false;
+    let changed = false;
+    ps.eggs.forEach((e) => { if (!e.stage) { e.stage = Math.min(3, eggTarget(e)); changed = true; } });
+    ps.pets.forEach((p) => { if (!p.stage) { p.stage = petTarget(p); changed = true; } });
+    return changed;
+  }
+
+  /* ---------- Cuadros (para las hojas antiguas y los textos) ---------- */
+  window.eggFrame = function (e) {
+    const st = eggStage(e), g = eggGoal(e);
+    const f = Math.max(0, Math.min(st / 3 - 0.0001, (e.progress || 0) / g));
+    const idx = Math.floor(f * 32);
+    return { row: Math.floor(idx / 8), col: idx % 8, stage: st, stageName: NAMES[st - 1], p: (st - 1) / 2, ready: eggReady(e) };
+  };
+  window.petFrame = function (p) {
+    const st = petStage(p), g = p.growth || 0;
+    const lo = GROWTH[st - 4], hi = st >= 8 ? null : GROWTH[st - 3];
+    const frac = hi ? Math.max(0, Math.min(1, (g - lo) / (hi - lo))) : 1;
+    const col = st === 4 ? 0 : Math.min(7, Math.floor(frac * 8));
+    return { row: 4 + Math.max(0, st - 5), col, stage: Math.max(0, st - 5), stageName: NAMES[st - 1], p: frac, next: hi, lo, hi: hi ?? lo, ready: petReady(p), etapa: st, frac };
+  };
+
+  /* ---------- Sprite ---------- */
+  const css = document.createElement("style");
+  css.textContent = Object.entries(SHEETS).map(([id, url]) => `.sprite.px-${id} em { background-image: url("${url}"); }`).join("\n") + `
+    .sprite.px i { background: none !important; }
+    .sprite.px em { position: absolute; inset: 0; background-repeat: no-repeat; image-rendering: pixelated;
+      background-size: calc(var(--sz) * 8) calc(var(--sz) * 15); background-position: 0 calc(var(--row) * var(--sz) * -1);
+      animation: px-run 1.12s steps(8) infinite; }
+    .sprite.px.once em { animation: px-run var(--dur, 1.4s) steps(8) 1 forwards; }
+    @keyframes px-run { from { background-position-x: 0; } to { background-position-x: calc(var(--sz) * -8); } }
+    @media (prefers-reduced-motion: reduce) { .sprite.px em { animation: none; } }
+    .evo-btn { margin-top: 10px; width: 100%; animation: evo-pulse 1.6s ease-in-out infinite; }
+    @keyframes evo-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(243,199,127,.55); } 50% { box-shadow: 0 0 18px 4px rgba(243,199,127,.45); } }
+    .tag.evo { color: #1d1208; background: var(--gold); border-color: var(--gold); }
+    #evolveDialog .reveal-obj { height: 210px; position: relative; }
+    #evolveDialog .evo-flash { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,255,255,0) 65%); opacity: 0; pointer-events: none; }
+    #evolveDialog .evo-flash.go { animation: evo-flash 0.9s ease-out; }
+    @keyframes evo-flash { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.6); } }
+    #evolveDialog .evo-stage { font: 800 22px/1.2 var(--display); min-height: 26px; color: var(--gold); text-shadow: 0 0 16px currentColor; }
+  `;
+  document.head.appendChild(css);
+
+  // row: 0-7 bucle de la etapa 1-8; 8-14 transición de la etapa 1→2 … 7→8.
+  function pxHtml(x, size, row, once) {
+    const sp = speciesOf(x);
+    return `<span class="sprite px px-${speciesId(x)} ${once ? "once" : ""}" aria-hidden="true" style="--sz:${size}px;--row:${row};--aura:${sp.aura};--p:.6"><i></i><em></em></span>`;
+  }
+  const baseSprite = window.spriteHtml;
+  window.spriteHtml = function (x, size, isEgg) {
+    if (!hasPx(x)) return baseSprite(x, size, isEgg);
+    const st = isEgg ? (x.stage ? eggStage(x) : 1) : petStage(x);
+    return pxHtml(x, size, st - 1, false);
+  };
+
+  /* ---------- Avance: ya no evoluciona solo ---------- */
+  window.progressActiveEggs = function (n = 1) {
+    const ps = state.petSystem;
+    ps.eggs.filter((e) => ps.activeEggIds.includes(e.id)).forEach((e) => {
+      const was = eggReady(e);
+      e.stage = eggStage(e);
+      e.progress = Math.min(eggGoal(e), (e.progress || 0) + n);
+      if (!was && eggReady(e)) {
+        const sp = speciesOf(e);
+        setTimeout(() => toast(eggTarget(e) === 4 ? `¡El huevo de ${sp.name} está listo para eclosionar!` : `El huevo de ${sp.name} puede evolucionar`, "✨"), 1200);
+      }
+    });
+    if (!ps.activeEggIds.length && ps.eggs.length) ps.activeEggIds = [ps.eggs[0].id];
+    if ($e("petsDialog").open) renderPets();
+  };
+  window.growPets = function (n = 1) {
+    state.petSystem.pets.forEach((d) => {
+      const was = petReady(d);
+      d.stage = petStage(d);
+      d.growth = Math.min(PET_MAX, (d.growth || 0) + n);
+      if (!was && petReady(d)) setTimeout(() => toast(`¡${speciesOf(d).name} puede evolucionar!`, "✨"), 1600);
+    });
+  };
+
+  /* ---------- Evolucionar ---------- */
+  document.body.insertAdjacentHTML("beforeend", `
+  <dialog id="evolveDialog" class="sheet center reveal">
+    <div class="reveal-glow" aria-hidden="true"></div>
+    <h2 id="evolveTitle">¡Está evolucionando!</h2>
+    <div class="reveal-obj" id="evolveObj"></div>
+    <div class="evo-stage" id="evolveStage"></div>
+    <p class="sub" id="evolveText"></p>
+    <div class="actions"><button type="button" class="btn" id="evolveBtn" disabled>…</button></div>
+  </dialog>`);
+  $e("evolveBtn").addEventListener("click", () => closeSheet("evolveDialog"));
+
+  let busy = false;
+  function playEvolution(x, from, to, done) {
+    busy = true;
+    const sp = speciesOf(x), r = rarityOf(x);
+    const d = $e("evolveDialog"), obj = $e("evolveObj");
+    d.className = `sheet center reveal ${r.cls}`;
+    $e("evolveTitle").textContent = from === 3 ? "¡Está eclosionando!" : "¡Está evolucionando!";
+    $e("evolveStage").textContent = "";
+    $e("evolveText").textContent = `${sp.name} · ${NAMES[from - 1]}`;
+    $e("evolveBtn").disabled = true; $e("evolveBtn").textContent = "…";
+    const size = 192;
+    const px = hasPx(x);
+    obj.innerHTML = (px ? pxHtml(x, size, from - 1, false) : baseSprite(x, 150, from <= 3)) + '<div class="evo-flash"></div>';
+    openSheet("evolveDialog");
+    FX.feedback("chest");
+    const finish = () => {
+      done();
+      obj.innerHTML = (px ? pxHtml(x, size, to - 1, false) : spriteHtml(x, 150, to <= 3)) + '<div class="evo-flash go"></div>';
+      $e("evolveTitle").textContent = to === 4 ? `¡Nació ${sp.name}!` : `¡${sp.name} evolucionó!`;
+      $e("evolveStage").textContent = `Etapa ${to} de 8 · ${NAMES[to - 1]}`;
+      $e("evolveText").textContent = to === 8 ? "¡Alcanzó su forma final!" : "Sigue cumpliendo tu meta diaria para que siga creciendo.";
+      $e("evolveBtn").disabled = false; $e("evolveBtn").textContent = "¡Genial!";
+      FX.feedback("levelup");
+      FX.confetti(70 + RARITY_ORDER.indexOf(x.rarity) * 25);
+      const o = obj.getBoundingClientRect();
+      FX.burst(o.left + o.width / 2, o.top + o.height / 2, 30);
+      busy = false;
+    };
+    // 0,7 s mostrando la etapa actual → destello + transición → nueva etapa.
+    setTimeout(() => {
+      obj.querySelector(".evo-flash").classList.add("go");
+      if (!px) { setTimeout(finish, 450); return; }
+      obj.innerHTML = pxHtml(x, size, 8 + (from - 1), true) + '<div class="evo-flash"></div>';
+      const em = obj.querySelector("em");
+      let ended = false;
+      const end = () => { if (ended) return; ended = true; finish(); };
+      em.addEventListener("animationend", end, { once: true });
+      setTimeout(end, 2000); // por si el teléfono no reproduce animaciones
+    }, 700);
+  }
+
+  function evolveEgg(id) {
+    const ps = state.petSystem;
+    const e = ps.eggs.find((x) => x.id === id);
+    if (!e || busy || !eggReady(e)) return;
+    const from = eggStage(e);
+    if (from < 3) {
+      playEvolution(e, from, from + 1, () => {
+        e.stage = from + 1;
+        logEvent(`El huevo de ${speciesOf(e).name} avanzó a: ${NAMES[from]}`, "pet-evolve");
+        save(); render(); if ($e("petsDialog").open) renderPets();
+      });
+      return;
+    }
+    // 3 → 4: eclosiona y se convierte en mascota.
+    const sp = speciesOf(e);
+    const pet = { id: "pet-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6), species: speciesId(e), rarity: sp.rarity, number: ps.pets.length + 1, bornAt: dayKey(), growth: 0, stage: 4 };
+    playEvolution(e, 3, 4, () => {
+      ps.eggs = ps.eggs.filter((x) => x.id !== e.id);
+      ps.activeEggIds = ps.activeEggIds.filter((x) => x !== e.id);
+      if (!ps.activeEggIds.length && ps.eggs.length) ps.activeEggIds = [ps.eggs[0].id];
+      ps.pets.push(pet);
+      if (!companion()) ps.companionId = pet.id;
+      logEvent(`Eclosionó ${sp.name} (${rarityOf(e).name})`, "pet-hatch");
+      save(); render(); if ($e("petsDialog").open) renderPets();
+    });
+  }
+  function evolvePet(id) {
+    const p = state.petSystem.pets.find((x) => x.id === id);
+    if (!p || busy || !petReady(p)) return;
+    const from = petStage(p);
+    playEvolution(p, from, from + 1, () => {
+      p.stage = from + 1;
+      logEvent(`${speciesOf(p).name} evolucionó a: ${NAMES[from]}`, "pet-evolve");
+      save(); render(); if ($e("petsDialog").open) renderPets();
+    });
+  }
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-evolve]");
+    if (!b) return;
+    ev.stopPropagation();
+    const [kind, id] = b.dataset.evolve.split(":");
+    if (kind === "egg") evolveEgg(id); else evolvePet(id);
+  }, true);
+
+  const evoBtn = (kind, x) => `<button type="button" class="btn sm evo-btn" data-evolve="${kind}:${safe(x.id)}">${kind === "egg" && eggStage(x) === 3 ? "Eclosionar 🐣" : "Evolucionar ✨"}</button>`;
+
+  /* ---------- Lista de mascotas y huevos ---------- */
+  window.renderPets = function () {
+    const ps = state.petSystem;
+    setSegment("petTabs", "petTab", ps.tab);
+    const box = $e("petsContent");
+    if (ps.tab === "pets") {
+      const sorted = ps.pets.slice().sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
+      box.innerHTML = sorted.length
+        ? '<p class="sub">Tu compañera te da su poder. Cada mascota crece 1 día por cada día con tu meta cumplida. Cuando llega al tope, tócale «Evolucionar».</p>' + sorted.map((d) => {
+            const fr = petFrame(d), sp = speciesOf(d), on = d.id === ps.companionId;
+            const info = fr.ready ? "¡Lista para evolucionar!" : fr.next ? `Día ${d.growth || 0} de ${fr.next} para la siguiente etapa` : "Forma final alcanzada";
+            return `<article class="task pet-card ${on ? "companion" : ""}">${spriteHtml(d, 84, false)}<div class="taskmain"><div class="title">${safe(sp.name)}</div><div class="meta">${rarityTag(d)}<span class="tag">Etapa ${fr.etapa}/8 · ${fr.stageName}</span>${fr.ready ? '<span class="tag evo">✨ Puede evolucionar</span>' : ""}${on ? '<span class="tag gold">⭐ Compañera</span>' : ""}</div><div class="bar"><div class="fill" style="width:${fr.frac * 100}%"></div></div><div class="sub" style="margin-top:4px">${info} · ${safe(sp.powerText)}</div>${fr.ready ? evoBtn("pet", d) : ""}${on ? "" : `<div style="margin-top:10px"><button type="button" class="btn sm" data-act="companion" data-id="${safe(d.id)}">Elegir como compañera</button></div>`}</div></article>`;
+          }).join("")
+        : '<div class="empty"><b>🐾</b>Aún no ha eclosionado ninguna mascota. ¡Sigue incubando!</div>';
+      return;
+    }
+    const list = ps.tab === "eggs" ? ps.eggs : ps.eggs.filter((e) => ps.activeEggIds.includes(e.id));
+    const sorted = list.slice().sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
+    box.innerHTML = `<p class="sub">${ps.activeEggIds.length}/${ps.incubatorSlots} plazas de incubación en uso · +1 punto por día con meta cumplida.</p>` +
+      (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Qué mascota sale de cada huevo?</summary><p>${RARITY_ORDER.map((r) => { const sp = SPECIES[SPECIES_BY_RARITY[r]]; return `<b>${RARITY[r].name}</b> → ${sp.icon} ${sp.name} (${RARITY[r].days} días): ${sp.powerText}`; }).join("<br>")}<br><br>Cómo se consiguen: común en la Tienda o el cofre semanal · raro con racha de 7 días, cofre o duelos · épico con racha de 14 o logros de plata · legendario con racha de 30 o logros de oro · mítico con racha de 100 o todos los logros.</p></details>` : "") +
+      (sorted.length
+        ? sorted.map((e) => {
+            const fr = eggFrame(e), on = ps.activeEggIds.includes(e.id);
+            return `<article class="task">${spriteHtml(e, 76, true)}<div class="taskmain"><div class="title">Huevo de ${safe(speciesOf(e).name)}</div><div class="meta">${rarityTag(e)}<span class="tag ${on ? "gold" : ""}">${on ? "🔥 Incubando" : "Guardado"}</span>${fr.ready ? '<span class="tag evo">✨ Listo</span>' : ""}<span>Etapa ${fr.stage}/8 · ${fr.stageName} · ${e.progress}/${eggGoal(e)}</span></div><div class="bar"><div class="fill" style="width:${(e.progress / eggGoal(e)) * 100}%"></div></div>${fr.ready ? evoBtn("egg", e) : ""}${ps.tab === "eggs" ? `<div style="margin-top:10px"><button type="button" class="${on ? "ghost" : "btn"} sm" data-act="incubate" data-id="${safe(e.id)}">${on ? "Retirar" : "Incubar"}</button></div>` : ""}</div></article>`;
+          }).join("")
+        : '<div class="empty"><b>🥚</b>No hay huevos aquí.</div>');
+  };
+
+  /* ---------- Mascota destacada (pantalla Aventurero) ---------- */
+  function paintShowcase() {
+    const ps = state.petSystem;
+    const box = $e("petShowcase");
+    if (!box) return;
+    box.querySelector(".evo-btn")?.remove();
+    const egg = ps.eggs.find((e) => ps.activeEggIds.includes(e.id));
+    const pet = companion() || ps.pets[ps.pets.length - 1];
+    const readyEgg = ps.eggs.find((e) => eggReady(e));
+    if (pet) {
+      const fr = petFrame(pet), sp = speciesOf(pet);
+      $e("petShowcaseName").textContent = `${sp.name} · Etapa ${fr.etapa}/8 · ${fr.stageName}`;
+      $e("petShowcaseText").textContent = fr.ready ? `¡${sp.name} está lista para evolucionar!` : fr.next ? `Compañera: ${sp.powerText}. Día ${pet.growth || 0} de ${fr.next} para la siguiente etapa.` : `Compañera: ${sp.powerText}. ¡Forma final alcanzada!`;
+      $e("petShowcaseFill").style.width = fr.frac * 100 + "%";
+      if (fr.ready) $e("petShowcaseFill").parentElement.insertAdjacentHTML("afterend", evoBtn("pet", pet));
+      else if (readyEgg) $e("petShowcaseFill").parentElement.insertAdjacentHTML("afterend", evoBtn("egg", readyEgg));
+    } else if (egg) {
+      const fr = eggFrame(egg);
+      $e("petShowcaseName").textContent = `Huevo de ${speciesOf(egg).name} · Etapa ${fr.stage}/8 · ${fr.stageName}`;
+      $e("petShowcaseText").textContent = fr.ready ? (eggTarget(egg) === 4 ? "¡Está listo para eclosionar!" : "¡Tu huevo puede evolucionar!") : `Incubación ${egg.progress}/${eggGoal(egg)}. Cumple tu meta diaria para que avance.`;
+      if (fr.ready) $e("petShowcaseFill").parentElement.insertAdjacentHTML("afterend", evoBtn("egg", egg));
+    }
+  }
+
+  const baseRender = window.render;
+  window.render = function () {
+    if (migrate()) save();
+    const r = baseRender.apply(this, arguments);
+    try { paintShowcase(); } catch (_) { /* no romper la app */ }
+    return r;
+  };
+  render();
+})();

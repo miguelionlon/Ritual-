@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ritual-pwa-v12';
+const CACHE_NAME = 'ritual-pwa-v13';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,9 @@ const APP_SHELL = [
   './beta.js',
   './invite.js',
   './mood.js',
+  './pet/px-brotin.js',
+  './pet/px-buho.js',
+  './evolve.js',
   './gate.js',
   './privacidad.html',
   './fx.js',
