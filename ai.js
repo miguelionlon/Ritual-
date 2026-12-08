@@ -20,7 +20,7 @@
   const AI_XP = 10, AI_MAX_PER_DAY = 3, MAX_CHARS = 2000;
 
   const PROVIDERS = {
-    gemini: { name: "Google Gemini", kind: "gemini", base: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-flash-latest", keyUrl: "https://aistudio.google.com/apikey" },
+    gemini: { name: "Google Gemini", kind: "gemini", base: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-flash-lite-latest", keyUrl: "https://aistudio.google.com/apikey" },
     groq: { name: "Groq", kind: "openai", base: "https://api.groq.com/openai/v1", model: "", keyUrl: "https://console.groq.com/keys" },
     openrouter: { name: "OpenRouter", kind: "openai", base: "https://openrouter.ai/api/v1", model: "openrouter/free", keyUrl: "https://openrouter.ai/settings/keys" },
     custom: { name: "Otro (compatible con OpenAI)", kind: "openai", base: "", model: "", keyUrl: "" },
@@ -41,12 +41,13 @@
       const text = await r.text();
       let body = null; try { body = JSON.parse(text); } catch (_) { /* texto plano */ }
       if (!r.ok) {
-        const msg = body?.error?.message || body?.message || text.slice(0, 200) || r.statusText;
+        let msg = body?.error?.message || body?.message || text.slice(0, 200) || r.statusText;
+        if (r.status === 503 || /overload|high demand/i.test(msg)) msg = "La IA de tu proveedor está con mucha demanda ahora. Intenta en unos minutos o elige otro modelo.";
         const err = new Error(msg); err.status = r.status; throw err;
       }
       return body;
     } catch (e) {
-      if (e.name === "AbortError") throw new Error("El proveedor tardó demasiado en responder.");
+      if (e.name === "AbortError") { const err = new Error("El proveedor tardó demasiado en responder. Prueba un modelo más liviano (los «lite»)."); err.slow = true; throw err; }
       if (e instanceof TypeError) throw new Error("No se pudo conectar con el proveedor (revisa tu internet o la dirección).");
       throw e;
     } finally { clearTimeout(timer); }
@@ -57,22 +58,55 @@
     return { ...c, kind: p.kind, base: (c?.base || p.base || "").replace(/\/+$/, "") };
   }
 
-  async function chat(system, user, c = load()) {
+  // Modelos de respaldo si el elegido está saturado o tarda: primero el liviano (rápido y con menos demanda).
+  const GEMINI_FALLBACK = ["gemini-flash-lite-latest", "gemini-flash-latest"];
+  const busy = (e) => e.slow || [500, 502, 503, 504].includes(e.status) || (e.status === 429 && /overload|demand|unavailable|capacity/i.test(e.message));
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function geminiOnce(k, model, system, user, think) {
+    const gen = { responseMimeType: "application/json" };
+    if (think) gen.thinkingConfig = { thinkingLevel: "low" };
+    const body = await http(`${k.base}/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": k.key },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: gen }),
+    }, 40000);
+    return (body?.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
+  }
+
+  async function chat(system, user, c = load(), onRetry) {
     const k = cfgFull(c);
     if (k.kind === "gemini") {
-      const body = await http(`${k.base}/models/${encodeURIComponent(k.model)}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": k.key },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { responseMimeType: "application/json" } }),
-      });
-      return (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+      const models = [k.model, ...GEMINI_FALLBACK.filter((m) => m !== k.model)];
+      let last;
+      for (let i = 0; i < models.length; i++) {
+        try {
+          try { return await geminiOnce(k, models[i], system, user, true); } catch (e) {
+            if (e.status === 400 && /think/i.test(e.message)) return await geminiOnce(k, models[i], system, user, false);
+            throw e;
+          }
+        } catch (e) {
+          last = e;
+          if (!busy(e) || i === models.length - 1) throw e;
+          onRetry?.(`El modelo está saturado, probando con ${models[i + 1]}…`);
+          await wait(1500);
+        }
+      }
+      throw last;
     }
     const headers = { "Content-Type": "application/json", Authorization: `Bearer ${k.key}` };
     if (c.provider === "openrouter") { headers["HTTP-Referer"] = location.origin; headers["X-Title"] = "Ritual"; }
-    const body = await http(`${k.base}/chat/completions`, {
+    const send = () => http(`${k.base}/chat/completions`, {
       method: "POST", headers,
       body: JSON.stringify({ model: k.model, messages: [{ role: "system", content: system }, { role: "user", content: user }] }),
-    });
+    }, 60000);
+    let body;
+    try { body = await send(); } catch (e) {
+      if (!busy(e) && e.status !== 429) throw e;
+      onRetry?.("El proveedor está ocupado, reintentando…");
+      await wait(4000);
+      body = await send();
+    }
     return body?.choices?.[0]?.message?.content || "";
   }
 
@@ -197,7 +231,7 @@
     }
     S("Probando conexión…");
     try {
-      const out = parseJson(await chat('Responde solo con JSON: {"ok":true}', "Prueba de conexión de Ritual.", c));
+      const out = parseJson(await chat('Responde solo con JSON: {"ok":true}', "Prueba de conexión de Ritual.", c, S));
       if (!out) throw new Error("la IA respondió, pero no en el formato esperado. Prueba otro modelo.");
       store(c); rowState();
       S("✅ ¡Funciona! Guardado en este teléfono.");
@@ -301,7 +335,7 @@ Reglas:
     try {
       const ctx = context();
       const user = `LISTAS DE HOY (${todayKey()}):\n${JSON.stringify(ctx)}\n\nRELATO DEL USUARIO:\n"""${text}"""`;
-      const out = parseJson(await chat(SYSTEM, user));
+      const out = parseJson(await chat(SYSTEM, user, load(), D));
       if (!out) throw new Error("La IA respondió en un formato que no entendí. Intenta de nuevo o cambia de modelo.");
       const ids = (arr, pool) => [...new Set((Array.isArray(arr) ? arr : []).map(String))].filter((id) => pool.some((x) => x.id === id));
       const names = (arr, n) => (Array.isArray(arr) ? arr : []).map((x) => String(x?.nombre || x || "").trim().slice(0, 80)).filter(Boolean).slice(0, n);
@@ -399,7 +433,7 @@ Responde SOLO con JSON: {"texto":"..."}`;
       try {
         const did = (e.events || []).filter((x) => ["habit-complete", "mission-complete", "periodic-complete"].includes(x.kind)).map((x) => x.text).slice(0, 30);
         const user = JSON.stringify({ dia: key, animo: ms.map((m) => ({ hora: new Date(m.at).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" }), nivel: m.v, etiquetas: m.tags, nota: m.note })), hizo: did, nota_del_dia: (e.note || "").slice(0, 500) });
-        const out = parseJson(await chat(MOOD_SYSTEM, user));
+        const out = parseJson(await chat(MOOD_SYSTEM, user, load(), (t) => { slot.querySelector("#aiMoodStatus").textContent = t; }));
         const txt = String(out?.texto || "").trim().slice(0, 600);
         if (!txt) throw new Error("La IA no devolvió un resumen. Intenta de nuevo.");
         (state.diary[key] || (state.diary[key] = { events: [], note: "" })).aiMood = txt;
