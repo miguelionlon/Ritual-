@@ -6,16 +6,18 @@
      de crecimiento, pero NUNCA cambia sola: cuando llega al tope
      aparece el botón «Evolucionar ✨» (o «Eclosionar 🐣») y al
      tocarlo se ve la animación de evolución.
-   · Brotín y Búho usan las hojas pixel art de pixel-pets.js
-     (8 bucles + 7 transiciones de 8 cuadros de 64×64).
-     Las demás especies siguen con su hoja anterior hasta tener
-     la suya.
+   · Cada especie con hoja pixel art (SPECIES[id].px, en pet/<id>.webp)
+     tiene 8 bucles + 7 transiciones de 8 cuadros de 64×64.
+   · Cofre de bienvenida: se borran las mascotas y huevos que
+     había (una sola vez, welcomeV) y cada jugador recibe un cofre
+     que da el huevo de una mascota al azar de cualquier rareza.
    Carga después de app.js y pets.js y reemplaza sus funciones
    de mascotas.
    ========================================================= */
 (() => {
+  const WELCOME_V = 1;
   const NAMES = ["Huevo", "Grietas", "A punto de nacer", "Eclosión", "Bebé", "Joven", "Despertar", "Forma final"];
-  const SHEETS = window.PIXEL_PETS || {};
+  const SHEETS = Object.fromEntries(Object.entries(SPECIES).filter(([, sp]) => sp.px).map(([id, sp]) => [id, sp.px]));
   const hasPx = (x) => !!SHEETS[speciesId(x)];
   const $e = (id) => document.getElementById(id);
 
@@ -44,6 +46,18 @@
     const ps = typeof state !== "undefined" && state.petSystem;
     if (!ps) return false;
     let changed = false;
+    // Una sola vez por jugador: borrar mascotas y huevos y entregar el cofre de bienvenida.
+    if (ps.welcomeV !== WELCOME_V) {
+      ps.pets = []; ps.eggs = []; ps.activeEggIds = []; ps.companionId = "";
+      ps.chests = [{ id: "chest-bienvenida", kind: "bienvenida", look: "comun" }];
+      ps.welcomeV = WELCOME_V; changed = true;
+      setTimeout(() => toast("¡Tienes un cofre de mascota de regalo! Ábrelo para ver qué te sale.", "🎁"), 1500);
+    }
+    // app.js agrega un huevo de Brotín cuando no hay ninguno: con un cofre pendiente, no corresponde.
+    if ((ps.chests || []).length && ps.eggs.some((e) => e.id === "egg-initial")) {
+      ps.eggs = ps.eggs.filter((e) => e.id !== "egg-initial");
+      ps.activeEggIds = ps.activeEggIds.filter((id) => id !== "egg-initial"); changed = true;
+    }
     ps.eggs.forEach((e) => { if (!e.stage) { e.stage = Math.min(3, eggTarget(e)); changed = true; } });
     ps.pets.forEach((p) => { if (!p.stage) { p.stage = petTarget(p); changed = true; } });
     return changed;
@@ -212,6 +226,7 @@
   }
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-evolve]");
+    if (ev.target.closest(".chest-open")) { ev.stopPropagation(); openChestDialog(); return; }
     if (!b) return;
     ev.stopPropagation();
     const [kind, id] = b.dataset.evolve.split(":");
@@ -219,6 +234,100 @@
   }, true);
 
   const evoBtn = (kind, x) => `<button type="button" class="btn sm evo-btn" data-evolve="${kind}:${safe(x.id)}">${kind === "egg" && eggStage(x) === 3 ? "Eclosionar 🐣" : "Evolucionar ✨"}</button>`;
+
+  /* ---------- Cofres ---------- */
+  // Probabilidad de cada rareza en el cofre de bienvenida (%).
+  const WELCOME_ODDS = [["comun", 70], ["raro", 20], ["epico", 7], ["legendario", 2.5], ["mitico", 0.5]];
+  const speciesIn = (r) => Object.keys(SPECIES).filter((id) => SPECIES[id].rarity === r && SPECIES[id].px);
+  function owned(id) { const ps = state.petSystem; return ps.pets.some((p) => p.species === id) || ps.eggs.some((e) => e.species === id); }
+  function pick(weighted) {
+    const total = weighted.reduce((a, [, w]) => a + w, 0);
+    let r = Math.random() * total;
+    for (const [k, w] of weighted) { if ((r -= w) < 0) return k; }
+    return weighted[weighted.length - 1][0];
+  }
+  // Rareza según sus probabilidades (solo las que tienen mascotas); dentro de ella, las que no tienes valen 10 y las que sí, 1.
+  function roll(odds) {
+    const r = pick(odds.filter(([k]) => speciesIn(k).length));
+    return { rarity: r, species: pick(speciesIn(r).map((id) => [id, owned(id) ? 1 : 10])) };
+  }
+
+  document.head.insertAdjacentHTML("beforeend", `<style>
+    .chest-px { display: block; width: var(--sz); height: var(--sz); margin: 0 auto; position: relative; }
+    .chest-px em { position: absolute; inset: 0; image-rendering: pixelated; background-repeat: no-repeat;
+      background-size: calc(var(--sz) * var(--n)) var(--sz); animation: chest-run var(--dur) steps(var(--n)) var(--it) forwards; }
+    @keyframes chest-run { from { background-position-x: 0; } to { background-position-x: calc(var(--sz) * var(--n) * -1); } }
+    .chest-card { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin: 12px 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+    .chest-card .chest-px { margin: 0; }
+    .chest-card b { display: block; }
+    .chest-card small { color: var(--muted); }
+    #chestDialog .reveal-obj { height: 210px; position: relative; display: grid; place-items: center; cursor: pointer; }
+  </style>`);
+  const chestEl = (look, anim, size) => {
+    const open = anim === "abrir";
+    return `<span class="chest-px" style="--sz:${size}px;--n:${open ? 16 : 8};--dur:${open ? "1.6s" : "1.1s"};--it:${open ? 1 : "infinite"}"><em style="background-image:url('pet/cofre-${look}-${anim}.png')"></em></span>`;
+  };
+  document.body.insertAdjacentHTML("beforeend", `
+  <dialog id="chestDialog" class="sheet center reveal">
+    <div class="reveal-glow" aria-hidden="true"></div>
+    <h2 id="chestTitle">🎁 Cofre de bienvenida</h2>
+    <div class="reveal-obj" id="chestObj"></div>
+    <div class="evo-stage" id="chestStage"></div>
+    <p class="sub" id="chestText"></p>
+    <div class="actions"><button type="button" class="btn" id="chestBtn">Abrir</button></div>
+  </dialog>`);
+
+  let chestBusy = false, chestDone = null;
+  function openChestDialog() {
+    const ch = (state.petSystem.chests || [])[0];
+    if (!ch) return;
+    chestDone = null;
+    $e("chestDialog").className = "sheet center reveal";
+    $e("chestTitle").textContent = "🎁 Cofre de bienvenida";
+    $e("chestObj").innerHTML = chestEl(ch.look, "idle", 192);
+    $e("chestStage").textContent = "";
+    $e("chestText").textContent = "Dentro está el huevo de una mascota: puede salir común… ¡o hasta mítica! Toca el cofre para abrirlo.";
+    $e("chestBtn").textContent = "Abrir"; $e("chestBtn").disabled = false;
+    openSheet("chestDialog");
+  }
+  function openChest() {
+    const ps = state.petSystem, ch = (ps.chests || [])[0];
+    if (!ch || chestBusy) return;
+    chestBusy = true; $e("chestBtn").disabled = true;
+    const got = roll(WELCOME_ODDS);
+    const sp = SPECIES[got.species], r = RARITY[got.rarity];
+    const egg = { id: "egg-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6), species: got.species, rarity: got.rarity, goal: r.days, progress: 0, stage: 1, createdAt: dayKey(), source: "Cofre de bienvenida" };
+    // Se guarda antes de la animación, para que cerrar la app a medias no pierda el premio.
+    ps.chests = ps.chests.slice(1);
+    ps.eggs.push(egg);
+    if (ps.activeEggIds.length < ps.incubatorSlots) ps.activeEggIds.push(egg.id);
+    logEvent(`Abriste el cofre de bienvenida: huevo de ${sp.name} (${r.name})`, "chest");
+    save();
+    FX.feedback("chest");
+    $e("chestObj").innerHTML = chestEl(ch.look, "abrir", 192);
+    const finish = () => {
+      $e("chestDialog").className = `sheet center reveal ${r.cls}`;
+      $e("chestTitle").textContent = got.rarity === "comun" ? "¡Te salió un huevo!" : `¡Huevo ${r.name.toLowerCase()}!`;
+      $e("chestObj").innerHTML = pxHtml(egg, 176, 0, false) + '<div class="evo-flash go"></div>';
+      $e("chestStage").innerHTML = `${rarityTag(egg)} ${safe(sp.name)}`;
+      $e("chestText").textContent = `Incúbalo: nace en ${r.days} días con tu meta cumplida. Poder: ${sp.powerText}.`;
+      $e("chestBtn").textContent = "¡A incubar!"; $e("chestBtn").disabled = false;
+      FX.feedback("levelup");
+      FX.confetti(60 + RARITY_ORDER.indexOf(got.rarity) * 40);
+      const o = $e("chestObj").getBoundingClientRect();
+      FX.burst(o.left + o.width / 2, o.top + o.height / 2, 20 + RARITY_ORDER.indexOf(got.rarity) * 15);
+      chestBusy = false; chestDone = true;
+      render(); if ($e("petsDialog").open) renderPets();
+    };
+    setTimeout(finish, 1700);
+  }
+  $e("chestObj").addEventListener("click", () => { if (!chestDone) openChest(); });
+  $e("chestBtn").addEventListener("click", () => { if (chestDone) closeSheet("chestDialog"); else openChest(); });
+
+  // Aviso en Hoy mientras haya un cofre sin abrir.
+  const quest0 = $e("questCard");
+  quest0?.insertAdjacentHTML("beforebegin", `<button type="button" class="chest-card glass" id="chestCard" hidden>${chestEl("comun", "idle", 56)}<div><b>¡Tienes un cofre de mascota!</b><small>Ábrelo para descubrir tu primera mascota</small></div><span>›</span></button>`);
+  $e("chestCard")?.addEventListener("click", openChestDialog);
 
   /* ---------- Lista de mascotas y huevos ---------- */
   window.renderPets = function () {
@@ -239,7 +348,7 @@
     const list = ps.tab === "eggs" ? ps.eggs : ps.eggs.filter((e) => ps.activeEggIds.includes(e.id));
     const sorted = list.slice().sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
     box.innerHTML = `<p class="sub">${ps.activeEggIds.length}/${ps.incubatorSlots} plazas de incubación en uso · +1 punto por día con meta cumplida.</p>` +
-      (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Qué mascota sale de cada huevo?</summary><p>${RARITY_ORDER.map((r) => { const sp = SPECIES[SPECIES_BY_RARITY[r]]; return `<b>${RARITY[r].name}</b> → ${sp.icon} ${sp.name} (${RARITY[r].days} días): ${sp.powerText}`; }).join("<br>")}<br><br>Cómo se consiguen: común en la Tienda o el cofre semanal · raro con racha de 7 días, cofre o duelos · épico con racha de 14 o logros de plata · legendario con racha de 30 o logros de oro · mítico con racha de 100 o todos los logros.</p></details>` : "") +
+      (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Qué mascota sale de cada huevo?</summary><p>${RARITY_ORDER.map((r) => { const ids = speciesIn(r); return `<b>${RARITY[r].name}</b> (${RARITY[r].days} días): ${ids.length ? ids.map((id) => `${SPECIES[id].icon} ${SPECIES[id].name}`).join(", ") : "pronto"}`; }).join("<br>")}<br><br>Cómo se consiguen: común en la Tienda o el cofre semanal · raro con racha de 7 días, cofre o duelos · épico con racha de 14 o logros de plata · legendario con racha de 30 o logros de oro · mítico con racha de 100 o todos los logros.</p></details>` : "") +
       (sorted.length
         ? sorted.map((e) => {
             const fr = eggFrame(e), on = ps.activeEggIds.includes(e.id);
@@ -254,6 +363,10 @@
     const box = $e("petShowcase");
     if (!box) return;
     box.querySelector(".evo-btn")?.remove();
+    box.querySelector(".chest-open")?.remove();
+    const hasChest = (ps.chests || []).length > 0;
+    if ($e("chestCard")) $e("chestCard").hidden = !hasChest;
+    if (hasChest) $e("petShowcaseFill").parentElement.insertAdjacentHTML("afterend", '<button type="button" class="btn sm evo-btn chest-open">🎁 Abrir cofre de bienvenida</button>');
     const egg = ps.eggs.find((e) => ps.activeEggIds.includes(e.id));
     const pet = companion() || ps.pets[ps.pets.length - 1];
     const readyEgg = ps.eggs.find((e) => eggReady(e));

@@ -196,15 +196,10 @@ const APP_VERSION = "0.9.1";
   inv.src = "./invite.js";
   document.body.appendChild(inv);
 
-  // Mascotas pixel art y evolución con botón (pet/px-*.js + evolve.js).
-  let pxLeft = 2;
-  const pxDone = () => { if (--pxLeft) return; const ev = document.createElement("script"); ev.src = "./evolve.js"; document.body.appendChild(ev); };
-  ["brotin", "buho"].forEach((id) => {
-    const s = document.createElement("script");
-    s.src = `./pet/px-${id}.js`;
-    s.onload = s.onerror = pxDone;
-    document.body.appendChild(s);
-  });
+  // Mascotas pixel art, evolución con botón y cofres (evolve.js; hojas en pet/).
+  const ev = document.createElement("script");
+  ev.src = "./evolve.js";
+  document.body.appendChild(ev);
 
   // Estado de ánimo (mood.js).
   const mood = document.createElement("script");
