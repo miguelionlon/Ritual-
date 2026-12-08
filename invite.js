@@ -1,8 +1,8 @@
 /* =========================================================
    Ritual — invitaciones y racha compartida
-   · Cada beta tester tiene 3 códigos de un solo uso (función
-     my_invite_codes en Supabase). Por cada amigo que entra con
-     uno: +30 monedas y el título «Embajador de Ritual».
+   · Cada beta tester tiene 1 código de un solo uso (función
+     my_invite_codes en Supabase). Si un amigo entra con
+     él: +30 monedas y el título «Embajador de Ritual».
    · «Compartir mi racha»: arma una imagen vertical para
      historias con la racha, el nivel y la mascota compañera.
    · Un enlace con ?codigo=AM-XXXXXX deja el código ya escrito
@@ -54,7 +54,7 @@
   const anchor = $id("openFeedback") || $id("startTour");
   if (anchor) {
     anchor.insertAdjacentHTML("beforebegin",
-      '<button type="button" class="row-btn" id="openInvites"><span>🎟️ Invita a tus amigos</span><small>3 códigos</small></button>' +
+      '<button type="button" class="row-btn" id="openInvites"><span>🎟️ Invita a tus amigos</span><small>1 código</small></button>' +
       '<button type="button" class="row-btn" id="openShareStreak"><span>📸 Compartir mi racha</span><small>Historias</small></button>');
   }
 
@@ -63,8 +63,8 @@
     <form method="dialog">
       <div class="sheet-handle"></div>
       <h2>🎟️ Invita a tus amigos</h2>
-      <p class="sub">Tienes 3 códigos de un solo uso para la beta. Por cada amigo que entre ganas <b>${INVITE_COINS} 🪙</b>, y con el primero desbloqueas el título <b>${TITLE}</b>.</p>
-      <div id="inviteList"><p class="sub inv-empty">Cargando tus códigos…</p></div>
+      <p class="sub">Tienes 1 código de un solo uso para invitar a un amigo a la beta. Cuando entre, ganas <b>${INVITE_COINS} 🪙</b> y el título <b>${TITLE}</b>.</p>
+      <div id="inviteList"><p class="sub inv-empty">Cargando tu código…</p></div>
       <p class="sub inv-reward" id="inviteReward"></p>
       <div class="actions"><button type="button" class="ghost" data-close>Cerrar</button></div>
     </form>
@@ -121,14 +121,14 @@
 
   function renderList() {
     const box = $id("inviteList");
-    if (!codes.length) { box.innerHTML = '<p class="sub inv-empty">No se pudieron cargar tus códigos. Revisa tu conexión e inténtalo de nuevo.</p>'; return; }
+    if (!codes.length) { box.innerHTML = '<p class="sub inv-empty">No se pudo cargar tu código. Revisa tu conexión e inténtalo de nuevo.</p>'; return; }
     box.innerHTML = codes.map((c) => `
       <div class="inv-code ${c.used ? "used" : ""}">
         <b>${c.code}</b>
         ${c.used ? '<small>✅ Usado</small>' : `<button type="button" class="btn sm" data-share="${c.code}">Compartir</button>`}
       </div>`).join("");
     const n = codes.filter((c) => c.used).length;
-    $id("inviteReward").textContent = n ? `Amigos que entraron: ${n} de 3 · +${n * INVITE_COINS} 🪙 ganadas` : "Cuando un amigo use tu código, la recompensa aparece aquí.";
+    $id("inviteReward").textContent = n ? `Tu amigo ya entró · +${n * INVITE_COINS} 🪙 ganadas` : "Cuando tu amigo use el código, la recompensa aparece aquí.";
   }
 
   $id("inviteList").addEventListener("click", (e) => {
@@ -138,12 +138,12 @@
 
   $id("openInvites")?.addEventListener("click", async () => {
     open("inviteDialog");
-    if (!user()) { $id("inviteList").innerHTML = '<p class="sub inv-empty">Inicia sesión para ver tus códigos.</p>'; return; }
+    if (!user()) { $id("inviteList").innerHTML = '<p class="sub inv-empty">Inicia sesión para ver tu código.</p>'; return; }
     await loadCodes();
     renderList();
   });
 
-  // Revisa en silencio si alguien usó tus códigos mientras no estabas.
+  // Revisa en silencio si alguien usó tu código mientras no estabas.
   const startCheck = setInterval(() => { if (user() && sb()) { clearInterval(startCheck); loadCodes(); } }, 3000);
   setTimeout(() => clearInterval(startCheck), 60000);
 
