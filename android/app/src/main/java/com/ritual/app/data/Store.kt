@@ -79,22 +79,30 @@ object RitualStore {
     private fun publish() { _snap.value = Snap(state, _snap.value.rev + 1) }
 
     /** Ejecuta una acción del juego, guarda, repinta y actualiza los widgets. */
-    fun act(block: (Engine) -> Unit) {
+    fun <T> act(widgets: Boolean = true, block: (Engine) -> T): T {
         val out: List<Notice>
+        val result: T
         synchronized(lock) {
             val e = Engine(state)
             e.rollover()
-            block(e)
+            result = block(e)
             persist()
             publish()
             out = e.notices.toList()
         }
         out.forEach { _notices.tryEmit(it) }
-        refreshWidgets()
+        if (widgets) refreshWidgets()
+        return result
+    }
+
+    /** Para los widgets: si cambió el día, cierra el anterior sin volver a actualizar los widgets. */
+    fun ensureToday() {
+        val stale = synchronized(lock) { state.date != com.ritual.app.engine.dayKey() }
+        if (stale) act(widgets = false) { }
     }
 
     /** Al volver a la app: cambia de día si hace falta. */
-    fun refresh() = act { }
+    fun refresh() { act { } }
 
     /** Sin guardar ni repintar: lectura puntual para widgets y avisos. */
     fun <T> read(block: (Engine) -> T): T = synchronized(lock) { block(Engine(state)) }
