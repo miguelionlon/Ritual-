@@ -366,7 +366,7 @@
   $e("chestObj").addEventListener("click", () => { if (!chestDone) openChest(); });
   $e("chestBtn").addEventListener("click", () => { if (chestDone) closeSheet("chestDialog"); else openChest(); });
 
-  // Huevos de rachas, logros, duelos, tienda y cofre semanal: la mascota también sale al azar dentro de su rareza.
+  // Huevos de rachas, logros, tienda y cofre semanal: la mascota también sale al azar dentro de su rareza.
   const baseGive = window.giveEgg;
   window.giveEgg = function (rarity, reason, silent) {
     const egg = baseGive(rarity, reason, true);
@@ -452,7 +452,7 @@
     const list = ps.tab === "eggs" ? ps.eggs : ps.eggs.filter((e) => ps.activeEggIds.includes(e.id));
     const sorted = list.slice().sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
     box.innerHTML = `<p class="sub">${ps.activeEggIds.length}/${ps.incubatorSlots} plazas de incubación en uso · +1 punto por día con meta cumplida.</p>` +
-      (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Qué mascota sale de cada huevo?</summary><p>${RARITY_ORDER.map((r) => { const ids = speciesIn(r); return `<b>${RARITY[r].name}</b> (${RARITY[r].days} días): ${ids.length ? ids.map((id) => `${SPECIES[id].icon} ${SPECIES[id].name}`).join(", ") : "pronto"}`; }).join("<br>")}<br><br>Cómo se consiguen: común en la Tienda o el cofre semanal · raro con racha de 7 días, cofre o duelos · épico con racha de 14 o logros de plata · legendario con racha de 30 o logros de oro · mítico con racha de 100 o todos los logros.</p></details>` : "") +
+      (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Qué mascota sale de cada huevo?</summary><p>${RARITY_ORDER.map((r) => { const ids = speciesIn(r); return `<b>${RARITY[r].name}</b> (${RARITY[r].days} días): ${ids.length ? ids.map((id) => `${SPECIES[id].icon} ${SPECIES[id].name}`).join(", ") : "pronto"}`; }).join("<br>")}<br><br>Cómo se consiguen: común en la Tienda o el cofre semanal · raro con racha de 7 días o cofre · épico con racha de 14 o logros de plata · legendario con racha de 30 o logros de oro · mítico con racha de 100 o todos los logros.</p></details>` : "") +
       (sorted.length
         ? sorted.map((e) => {
             const fr = eggFrame(e), on = ps.activeEggIds.includes(e.id);

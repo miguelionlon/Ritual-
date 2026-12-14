@@ -204,7 +204,6 @@ function migrate(s) {
   s.missionArchive = s.missionArchive || [];
   s.catTiers = s.catTiers || {};
   s.eggPurchases = s.eggPurchases || {};
-  s.challengeClaims = s.challengeClaims || {};
   s.reminders = s.reminders || { enabled: false, morning: "09:00", night: "21:00", morningOn: true, nightOn: true };
   if (!s.catCount) s.catCount = backfillCategories(s);
 
@@ -230,8 +229,6 @@ function migrate(s) {
   p.image = p.image || "";
   p.description = p.description || "";
   p.birthday = p.birthday || "";
-  p.birthdayPrivacy = p.birthdayPrivacy || "private";
-  p.visibility = p.visibility || { description: "private", level: "private", xp: "private", coins: "private", streak: "private", completed: "private" };
   p.background = p.background || "";
   p.banner = p.banner || "";
   p.cosmeticsOwned = p.cosmeticsOwned || [];
@@ -1323,8 +1320,7 @@ function renderShop() {
       "<h3>Huevos</h3>" +
       shopCard({ title: "🥚 Huevo de Brotín (común)", price: EGG_SHOP_PRICE, tags: `<span>${state.eggPurchases[wk] ? "Ya compraste uno esta semana" : "1 por semana"}</span>`, desc: "Se incuba en 20 días con meta cumplida. Los huevos de las demás mascotas solo se ganan con constancia.", action: `<button type="button" class="btn sm" data-act="buy-egg" ${state.eggPurchases[wk] ? "disabled" : ""}>Comprar</button>` }) +
       "<h3>Objetos de apoyo</h3>" +
-      shopCard({ title: "🛡️ Recuperación de racha", price: 7, tags: `<span>En inventario: ${unused}/2</span><span>Esta semana: ${boughtWeek}/2</span>`, desc: "Si al cerrar el día no cumples tu meta, se consume sola y protege tu racha.", action: `<button type="button" class="btn sm" data-act="buy-recovery" ${unused >= 2 || boughtWeek >= 2 ? "disabled" : ""}>Comprar</button>` }) +
-      shopCard({ title: "✏️ Cambio de nombre público", price: 25, tags: `<span class="tag ${state.profile.nameChangeVoucher ? "ok" : ""}">${state.profile.nameChangeVoucher ? "Guardado" : "Un cambio extra"}</span>`, action: state.profile.nameChangeVoucher ? "" : '<button type="button" class="btn sm" data-act="buy-name-change">Comprar</button>' });
+      shopCard({ title: "🛡️ Recuperación de racha", price: 7, tags: `<span>En inventario: ${unused}/2</span><span>Esta semana: ${boughtWeek}/2</span>`, desc: "Si al cerrar el día no cumples tu meta, se consume sola y protege tu racha.", action: `<button type="button" class="btn sm" data-act="buy-recovery" ${unused >= 2 || boughtWeek >= 2 ? "disabled" : ""}>Comprar</button>` });
   } else {
     const items = state.shopItems.filter((i) => !i.deleted);
     box.innerHTML = `<h3>Tus recompensas</h3><p class="sub">Crea premios para ti (ej. «una hora de juego») y cómpralos con lo que ganes.</p><button type="button" class="btn" style="width:100%;margin:6px 0 10px" data-act="new-item">＋ Crear artículo</button>` +
@@ -1443,7 +1439,7 @@ function renderPets() {
   const list = ps.tab === "eggs" ? ps.eggs : ps.eggs.filter((e) => ps.activeEggIds.includes(e.id));
   const sorted = list.slice().sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity));
   box.innerHTML = `<p class="sub">${ps.activeEggIds.length}/${ps.incubatorSlots} plazas de incubación en uso · +1 punto por día con meta cumplida.</p>` +
-    (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Qué mascota sale de cada huevo?</summary><p>${RARITY_ORDER.map((r) => { const sp = SPECIES[SPECIES_BY_RARITY[r]]; return `<b>${RARITY[r].name}</b> → ${sp.icon} ${sp.name} (${RARITY[r].days} días): ${sp.powerText}`; }).join("<br>")}<br><br>Cómo se consiguen: común en la Tienda o el cofre semanal · raro con racha de 7 días, cofre o duelos · épico con racha de 14 o logros de plata · legendario con racha de 30 o logros de oro · mítico con racha de 100 o todos los logros.</p></details>` : "") +
+    (ps.tab === "eggs" ? `<details class="rarity-help"><summary>¿Qué mascota sale de cada huevo?</summary><p>${RARITY_ORDER.map((r) => { const sp = SPECIES[SPECIES_BY_RARITY[r]]; return `<b>${RARITY[r].name}</b> → ${sp.icon} ${sp.name} (${RARITY[r].days} días): ${sp.powerText}`; }).join("<br>")}<br><br>Cómo se consiguen: común en la Tienda o el cofre semanal · raro con racha de 7 días o cofre · épico con racha de 14 o logros de plata · legendario con racha de 30 o logros de oro · mítico con racha de 100 o todos los logros.</p></details>` : "") +
     (sorted.length
       ? sorted.map((e) => {
           const fr = eggFrame(e), on = ps.activeEggIds.includes(e.id);
@@ -1532,32 +1528,23 @@ function fillBirthdayDays() {
   if (cur && Number(cur) <= max) sel.value = cur;
 }
 
-async function openProfileEdit() {
+function openProfileEdit() {
   const p = state.profile;
   $("profileNameInput").value = p.name || "Aventurero";
   setPills("avatarPicker", "profileAvatarSelect", p.avatar || "🌱");
   $("profileDescriptionInput").value = p.description || "";
-  $$("[data-visibility]").forEach((x) => (x.value = p.visibility[x.dataset.visibility] || "private"));
   $("profileBirthdayMonth").value = p.birthday ? p.birthday.slice(0, 2) : "";
   fillBirthdayDays();
   $("profileBirthdayDay").value = p.birthday ? p.birthday.slice(3, 5) : "";
-  $("profileBirthdayPrivacy").value = p.birthdayPrivacy || "private";
   $("profileCropWrap").hidden = true;
   $("profileImageInput").value = "";
   $("profileSaveStatus").textContent = "";
   profileCropState.image = null;
   ui.clearImage = false;
   openSheet("profileEditDialog");
-  if (ritualUser && ritualSupabase) {
-    const q = await ritualSupabase.from("ritual_profiles").select("username,username_free_change_used").eq("user_id", ritualUser.id).maybeSingle();
-    if (q.data?.username) $("profileNameInput").value = q.data.username.replace(/_/g, " ");
-    $("usernameChangeHint").textContent = q.data?.username_free_change_used
-      ? "Ya usaste el cambio gratis de nombre público. Para otro, compra la mejora en la Tienda."
-      : "3–20 caracteres. Puedes cambiar tu nombre público gratis una vez.";
-  }
 }
 
-async function saveProfileForm(e) {
+function saveProfileForm(e) {
   e?.preventDefault();
   const btn = $("saveProfileButton"), status = $("profileSaveStatus");
   const p = state.profile;
@@ -1568,20 +1555,14 @@ async function saveProfileForm(e) {
   status.textContent = "Guardando…";
   const draft = {
     name, avatar: $("profileAvatarSelect").value, description: $("profileDescriptionInput").value.trim(),
-    birthday: bm && bd ? `${bm}-${bd}` : "", birthdayPrivacy: $("profileBirthdayPrivacy").value,
-    visibility: Object.fromEntries($$("[data-visibility]").map((x) => [x.dataset.visibility, x.value])),
+    birthday: bm && bd ? `${bm}-${bd}` : "",
   };
   if (ui.clearImage) draft.image = "";
   if (profileCropState.image) {
     try { draft.image = cropProfileImage(); } catch (_) { btn.disabled = false; status.textContent = ""; alertDialog("Imagen no disponible", "No se pudo procesar la imagen. Prueba con otra."); return; }
   }
-  if (ritualUser && ritualSupabase) {
-    const err = await syncPublicName(draft);
-    if (err) { btn.disabled = false; status.textContent = err; FX.feedback("error"); return; }
-  }
   Object.assign(p, draft);
   save();
-  syncPublicProfile();
   btn.disabled = false;
   status.textContent = "";
   closeSheet("profileEditDialog");
@@ -1589,38 +1570,6 @@ async function saveProfileForm(e) {
   if ($("profileDialog").open) renderProfileSheet();
   toast("Ficha actualizada", "📜");
   FX.feedback("complete");
-}
-
-/* Reserva o cambia el nombre público. Devuelve un mensaje de error o null. */
-async function syncPublicName(draft) {
-  let desired = draft.name.trim().replace(/\s+/g, "_");
-  if (!/^[A-Za-z0-9_]{3,20}$/.test(desired)) return "El nombre público debe tener 3–20 caracteres: letras, números, espacio o guion bajo.";
-  desired = desired.toLowerCase();
-  const { data: owned, error } = await ritualSupabase.from("ritual_profiles").select("username,username_free_change_used").eq("user_id", ritualUser.id).maybeSingle();
-  if (error) return "No se pudo consultar tu nombre público: " + error.message;
-  const row = publicProfileRow(draft);
-  if (!owned) {
-    const { error: e2 } = await ritualSupabase.from("ritual_profiles").insert({ user_id: ritualUser.id, username: desired, username_free_change_used: false, ...row });
-    return e2 ? "Ese nombre público no está disponible. Prueba otro. (" + e2.message + ")" : null;
-  }
-  if (owned.username !== desired) {
-    const usedFree = !!owned.username_free_change_used;
-    if (usedFree && !state.profile.nameChangeVoucher) return "Ya usaste el cambio gratis. Compra «Cambio de nombre público» en la Tienda.";
-    const { error: e3 } = await ritualSupabase.from("ritual_profiles").update({ username: desired, username_free_change_used: true, ...row }).eq("user_id", ritualUser.id);
-    if (e3) return "No se pudo cambiar el nombre público: " + e3.message;
-    if (usedFree) state.profile.nameChangeVoucher = false;
-    return null;
-  }
-  const { error: e4 } = await ritualSupabase.from("ritual_profiles").update(row).eq("user_id", ritualUser.id);
-  return e4 ? "No se pudo guardar la ficha pública: " + e4.message : null;
-}
-
-function publicProfileRow(p = state.profile) {
-  return {
-    avatar: p.avatar, description: p.description, birthday: p.birthday || null, birthday_privacy: p.birthdayPrivacy || "private",
-    profile_visibility: p.visibility || {}, equipped_background: state.profile.background || null, equipped_banner: state.profile.banner || null,
-    level: levelOf(state.totalXp), xp: state.totalXp, coins: state.coins, streak: state.streak || 0, completed: state.totalDone || 0,
-  };
 }
 
 /* ---------------------------------------------------------
@@ -1708,7 +1657,6 @@ function setView(v, silent) {
   $("fab").setAttribute("aria-label", v === "missions" ? "Nueva misión" : "Añadir hábito");
   if (v === "diary") { renderDiary(); if (ui.diaryTab === "stats") renderStats(); }
   if (v === "today") setSegment("habitTabs", "habitTab", state.habitTab);
-  if (v === "hero" && typeof refreshChallenges === "function") refreshChallenges();
   window.scrollTo({ top: 0 });
   if (!silent) FX.feedback("pop");
 }
@@ -1827,11 +1775,6 @@ const ACTIONS = {
     logEvent("Compraste una recuperación de racha", "purchase", 0, -7);
     save(); render(); renderShop(); toast("Recuperación guardada en el Inventario", "🛡️");
   },
-  "buy-name-change": () => {
-    if (state.profile.nameChangeVoucher || !spend(25, "el cambio de nombre")) return;
-    state.profile.nameChangeVoucher = true; logEvent("Compraste un cambio de nombre público", "purchase", 0, -25);
-    save(); render(); renderShop(); toast("Cambio de nombre extra guardado", "✏️");
-  },
   "buy-egg": () => {
     const wk = periodKey("week");
     if (state.eggPurchases[wk]) return alertDialog("Límite semanal", "Puedes comprar un huevo común por semana.");
@@ -1920,15 +1863,10 @@ const ACTIONS = {
   },
   "equip-cos": (b) => {
     const id = b.dataset.id;
-    if (id === "") { state.profile.background = ""; ui.previewBg = null; save(); render(); renderCosmetics(); syncPublicProfile(); return; }
+    if (id === "") { state.profile.background = ""; ui.previewBg = null; save(); render(); renderCosmetics(); return; }
     const c = PROFILE_COSMETICS.find((x) => x.id === id);
     if (c && state.profile.cosmeticsOwned.includes(c.id)) equipCosmetic(c);
   },
-  "friend-profile": (b) => openFriendProfile(b.dataset.id),
-  "friend-send": (b) => sendFriendRequest(b.dataset.id),
-  "friend-accept": (b) => respondRequest(b.dataset.id, true),
-  "friend-decline": (b) => respondRequest(b.dataset.id, false),
-  "friend-remove": (b) => removeFriend(b.dataset.id),
 };
 
 function equipCosmetic(c) {
@@ -1937,7 +1875,6 @@ function equipCosmetic(c) {
   save();
   render();
   renderCosmetics();
-  syncPublicProfile();
   FX.feedback("complete");
 }
 
@@ -2172,7 +2109,6 @@ function wireOpeners() {
   $("openInventory").addEventListener("click", () => { renderInventory(); openSheet("inventoryDialog"); });
   $("openCosmetics").addEventListener("click", () => { ui.cosmeticTab = "background"; ui.previewBg = null; renderCosmetics(); openSheet("cosmeticsDialog"); });
   $("cosmeticTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-cosmetic-tab]"); if (b) { ui.cosmeticTab = b.dataset.cosmeticTab; renderCosmetics(); } });
-  $("openFriends").addEventListener("click", () => { openSheet("friendsDialog"); friendsRefresh(); });
   $("openAccount").addEventListener("click", () => { closeSheet("settingsDialog"); accountUi(); openSheet("accountDialog"); });
   $("claimEgg").addEventListener("click", () => {
     const rar = state.petSystem.selectedReward?.rarity || "raro";
@@ -2284,18 +2220,8 @@ function queueCloudSave() {
   syncTimer = setTimeout(async () => {
     const { error } = await ritualSupabase.from("ritual_progress").upsert({ user_id: ritualUser.id, payload: state, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
     if (error) accountStatus("Error al sincronizar: " + error.message);
-    syncPublicProfile();
     syncDailyStats();
   }, 1200);
-}
-
-let publicSyncTimer = null;
-function syncPublicProfile() {
-  if (!ritualSupabase || !ritualUser) return;
-  clearTimeout(publicSyncTimer);
-  publicSyncTimer = setTimeout(() => {
-    ritualSupabase.from("ritual_profiles").update(publicProfileRow()).eq("user_id", ritualUser.id).then(() => {});
-  }, 1500);
 }
 
 async function uploadLocal() {
@@ -2350,7 +2276,7 @@ async function initAccount() {
     const was = ritualUser?.id;
     ritualUser = session?.user || null;
     accountUi();
-    if (ritualUser && ritualUser.id !== was) { setTimeout(loadCloudChoice, 0); setTimeout(refreshChallenges, 800); }
+    if (ritualUser && ritualUser.id !== was) { setTimeout(loadCloudChoice, 0); }
   });
 }
 
@@ -2379,112 +2305,6 @@ function wireAccount() {
   });
   $("useLocal").addEventListener("click", uploadLocal);
   $("useCloud").addEventListener("click", useCloud);
-}
-
-/* ---------------------------------------------------------
-   21. Amigos
-   --------------------------------------------------------- */
-let myPublicProfile = null;
-function friendsStatus(t) { $("friendsStatus").textContent = t; }
-const friendRow = (p, buttons) => `<article class="task"><div class="avatar small">${safe(p?.avatar || "🌱")}</div><div class="taskmain"><div class="title">@${safe(p?.username || "usuario")}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${buttons}</div></div></article>`;
-
-async function friendsRefresh() {
-  if (!ritualUser || !ritualSupabase) {
-    friendsStatus("Inicia sesión en Ajustes → Cuenta para buscar amistades.");
-    $("friendsSetup").hidden = true; $("friendsSearch").hidden = true;
-    return;
-  }
-  friendsStatus("Cargando…");
-  const q = await ritualSupabase.from("ritual_profiles").select("user_id,username").eq("user_id", ritualUser.id).maybeSingle();
-  if (q.error) return friendsStatus("No se pudo cargar Amigos: " + q.error.message);
-  myPublicProfile = q.data;
-  if (!q.data) {
-    friendsStatus("Aún no tienes nombre público.");
-    $("friendsSetup").hidden = false; $("friendsSearch").hidden = true;
-    return;
-  }
-  friendsStatus("Tu nombre público: @" + q.data.username);
-  $("friendsSetup").hidden = true; $("friendsSearch").hidden = false;
-  await friendsLoadLists();
-}
-
-async function friendsLoadLists() {
-  const me = ritualUser.id;
-  const [rq, fs] = await Promise.all([
-    ritualSupabase.from("ritual_friend_requests").select("*").eq("receiver_id", me).eq("status", "pending"),
-    ritualSupabase.from("ritual_friendships").select("*").or(`user_low.eq.${me},user_high.eq.${me}`),
-  ]);
-  const reqIds = [...new Set((rq.data || []).map((r) => r.sender_id))];
-  const friendIds = (fs.data || []).map((f) => (f.user_low === me ? f.user_high : f.user_low));
-  const ids = [...new Set([...reqIds, ...friendIds])];
-  const profs = ids.length ? await ritualSupabase.from("ritual_profiles").select("user_id,username,avatar").in("user_id", ids) : { data: [] };
-  const map = new Map((profs.data || []).map((p) => [p.user_id, p]));
-  $("incomingRequests").innerHTML = (rq.data || []).map((r) => friendRow(map.get(r.sender_id), `<button type="button" class="btn sm" data-act="friend-accept" data-id="${r.id}">Aceptar</button><button type="button" class="ghost sm" data-act="friend-decline" data-id="${r.id}">Rechazar</button><button type="button" class="ghost sm" data-act="friend-profile" data-id="${r.sender_id}">Ver ficha</button>`)).join("") || '<p class="sub">No tienes solicitudes pendientes.</p>';
-  $("friendList").innerHTML = friendIds.map((id) => friendRow(map.get(id), `<button type="button" class="btn sm" data-act="friend-challenge" data-id="${id}">⚔️ Desafiar</button><button type="button" class="ghost sm" data-act="friend-profile" data-id="${id}">Ver ficha</button><button type="button" class="ghost sm danger" data-act="friend-remove" data-id="${id}">Eliminar</button>`)).join("") || '<p class="sub">Todavía no tienes amistades. ¡Busca a alguien!</p>';
-}
-
-async function searchFriends() {
-  const q = $("friendSearchInput").value.trim().toLowerCase().replace(/\s+/g, "_");
-  const box = $("friendSearchResults");
-  if (!q || !ritualSupabase) { box.innerHTML = '<p class="sub">Escribe un nombre público.</p>'; return; }
-  box.innerHTML = '<p class="sub">Buscando…</p>';
-  const r = await ritualSupabase.from("ritual_profiles").select("user_id,username,avatar").ilike("username", q.replace(/[%*,()]/g, "") + "%").neq("user_id", ritualUser.id).limit(8);
-  if (r.error || !r.data?.length) { box.innerHTML = '<p class="sub">No encontramos a nadie con ese nombre.</p>'; return; }
-  box.innerHTML = r.data.map((p) => friendRow(p, `<button type="button" class="btn sm" data-act="friend-send" data-id="${p.user_id}">Enviar solicitud</button><button type="button" class="ghost sm" data-act="friend-profile" data-id="${p.user_id}">Ver ficha</button>`)).join("");
-}
-
-async function sendFriendRequest(receiver) {
-  const me = ritualUser.id;
-  const old = await ritualSupabase.from("ritual_friend_requests").select("id,status").or(`and(sender_id.eq.${me},receiver_id.eq.${receiver}),and(sender_id.eq.${receiver},receiver_id.eq.${me})`).eq("status", "pending").limit(1);
-  if (old.data?.length) return toast("Ya hay una solicitud pendiente", "⏳");
-  const r = await ritualSupabase.from("ritual_friend_requests").insert({ sender_id: me, receiver_id: receiver });
-  if (r.error) toast("No se pudo enviar: " + r.error.message, "⚠️");
-  else { toast("Solicitud enviada", "📨"); FX.feedback("tick"); }
-}
-
-async function respondRequest(id, accept) {
-  if (accept) {
-    const r = await ritualSupabase.rpc("accept_ritual_friend_request", { request_id: id });
-    if (r.error) return friendsStatus("No se pudo aceptar: " + r.error.message);
-    toast("¡Nueva amistad!", "🤝"); FX.feedback("complete");
-  } else {
-    await ritualSupabase.from("ritual_friend_requests").update({ status: "declined", updated_at: new Date().toISOString() }).eq("id", id);
-  }
-  friendsLoadLists();
-}
-
-function removeFriend(id) {
-  confirmDialog("¿Eliminar amistad?", "Dejarás de ver los datos que esta persona comparte solo con amigos.", "Eliminar", async () => {
-    const [low, high] = [ritualUser.id, id].sort();
-    await ritualSupabase.from("ritual_friendships").delete().eq("user_low", low).eq("user_high", high);
-    friendsLoadLists();
-  });
-}
-
-async function areFriends(otherId) {
-  const [a, b] = [ritualUser.id, otherId].sort();
-  const r = await ritualSupabase.from("ritual_friendships").select("user_low").eq("user_low", a).eq("user_high", b).maybeSingle();
-  return !!r.data;
-}
-
-async function openFriendProfile(id) {
-  const r = await ritualSupabase.rpc("get_ritual_public_profile", { target: id });
-  if (r.error || !r.data) return toast("No se pudo abrir la ficha", "⚠️");
-  // El servidor solo devuelve los datos que la persona decidió compartir contigo.
-  const p = r.data, isFriend = !!p.is_friend;
-  const show = (k) => p[k] !== undefined && p[k] !== null;
-  const bn = PROFILE_COSMETICS.find((c) => c.id === p.equipped_banner);
-  const bg = PROFILE_COSMETICS.find((c) => c.id === p.equipped_background);
-  const stats = [["level", "Nivel", p.level], ["xp", "XP", p.xp], ["coins", "Monedas", p.coins], ["streak", "Racha", p.streak], ["completed", "Completados", p.completed]]
-    .filter(([k]) => show(k)).map(([, label, val]) => `<div class="mini-stat"><b>${safe(val ?? "—")}</b>${label}</div>`).join("");
-  const bd = p.birthday ? `<div class="mini-stat"><b>🎂 ${safe(p.birthday.split("-").reverse().join("/"))}</b>cumpleaños</div>` : "";
-  $("friendProfileContent").innerHTML = `
-    <div class="profile-sheet-banner" style="${bn ? `background-image:url(&quot;${cosmeticUrl(bn)}&quot;)` : ""}"></div>
-    <div class="profile-hero"><div class="avatar large">${safe(p.avatar || "🌱")}</div><div><h2>@${safe(p.username)}</h2><div class="sub">${isFriend ? "🤝 Amistad" : "Ficha pública"}${bg ? ` · Escenario: ${safe(bg.name)}` : ""}</div></div></div>
-    ${show("description") && p.description ? `<p class="profile-description">${safe(p.description)}</p>` : ""}
-    <div class="mini-stats">${stats}${bd}</div>
-    ${!stats && !bd ? '<p class="sub">Esta persona mantiene su ficha en privado.</p>' : ""}`;
-  openSheet("friendProfileDialog");
 }
 
 /* ---------------------------------------------------------
@@ -2561,8 +2381,6 @@ function init() {
   wireForms();
   wireOpeners();
   wireAccount();
-  $("searchFriend").addEventListener("click", searchFriends);
-  $("friendSearchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") searchFriends(); });
 
   rollover();
   checkRewards();

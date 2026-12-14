@@ -16,7 +16,7 @@
   const CREATOR_TITLE = "Creador de Ritual";
   const CREATOR_FRAME = "Corona del Creador";
   const PET_ID = "kitsune_celestial";
-  let isCreator = false, checkedFor = null, creators = [], events = [], lastStats = null;
+  let isCreator = false, checkedFor = null, events = [], lastStats = null;
   const client = () => (typeof ritualSupabase !== "undefined" ? ritualSupabase : null);
   const user = () => (typeof ritualUser !== "undefined" ? ritualUser : null);
 
@@ -98,43 +98,8 @@
     #creatorDialog .cr-row small { color: var(--muted); display: block; }
     #creatorDialog .cr-row:last-child { border-bottom: 0; }
     #creatorDialog .cr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    #creatorDialog .cr-fb { padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); font-size: 14px; }
-    #creatorDialog .cr-fb small { color: var(--muted); display: block; margin-bottom: 4px; }
     .row-btn.creator-row span { color: var(--gold); }
   </style>`);
-
-  /* ---------- Insignia ✦ en los nombres de otros (rankings, duelos, amistades) ---------- */
-  let badgeTimer = null;
-  function paintBadges(root = document.body) {
-    if (!creators.length) return;
-    const names = creators.map((c) => c.username).filter(Boolean).map((n) => "@" + n);
-    if (!names.length) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const hits = [];
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const t = n.nodeValue;
-      if (!t || !t.includes("@")) continue;
-      const p = n.parentElement;
-      if (!p || p.closest("input,textarea,script,style,.creator-badge") || p.querySelector(".creator-badge")) continue;
-      if (names.some((nm) => t.trim() === nm || t.includes(nm + " ") || t.endsWith(nm))) hits.push(p);
-    }
-    hits.forEach((p) => p.insertAdjacentHTML("beforeend", '<span class="creator-badge" title="Creador de Ritual">✦ CREADOR</span>'));
-  }
-  new MutationObserver(() => { clearTimeout(badgeTimer); badgeTimer = setTimeout(() => paintBadges(), 120); })
-    .observe(document.body, { childList: true, subtree: true });
-
-  // Ficha pública: si es el creador, se nota.
-  if (typeof window.openFriendProfile === "function") {
-    const baseOpen = window.openFriendProfile;
-    window.openFriendProfile = async function (id) {
-      const r = await baseOpen.apply(this, arguments);
-      if (creators.some((c) => c.user_id === id)) {
-        const sub = document.querySelector("#friendProfileContent .profile-hero .sub");
-        if (sub && !sub.querySelector(".creator-badge")) sub.insertAdjacentHTML("afterbegin", '<span class="creator-badge" style="margin:0 6px 0 0">✦ Creador de Ritual</span>');
-      }
-      return r;
-    };
-  }
 
   /* ---------- Lo propio del creador ---------- */
   function setupCreator() {
@@ -175,7 +140,7 @@
       $c("openAccount")?.insertAdjacentHTML("beforebegin", '<button type="button" class="row-btn creator-row" id="openCreator"><span>👑 Panel del creador</span><small>Estadísticas, regalos y eventos</small></button>');
       $c("openCreator")?.addEventListener("click", openPanel);
     }
-    if (changed) { save(); render(); if (typeof syncPublicProfile === "function") syncPublicProfile(); }
+    if (changed) { save(); render(); }
   }
 
   function paintOwn() {
@@ -253,11 +218,10 @@
       if (!ev.error) { events = ev.data || []; paintEventCard(); }
       if (!u) return;
       if (full) {
-        const [ad, cr] = await Promise.all([c.rpc("is_ritual_admin"), c.rpc("ritual_creators")]);
-        creators = cr.data || [];
+        const ad = await c.rpc("is_ritual_admin");
         isCreator = ad.data === true;
         if (isCreator) setupCreator(); else document.body.classList.remove("is-creator");
-        paintOwn(); paintBadges();
+        paintOwn();
       }
       // Los regalos se reclaman solo cuando el progreso de la nube ya se cargó, para no perderlos.
       if (!cloudBusy && !ui.awaitingSyncChoice) {
@@ -294,7 +258,7 @@
     <h2>👑 Panel del creador</h2>
     <div class="segmented small" id="creatorTabs"><span class="seg-pill" aria-hidden="true"></span>
       <button type="button" data-cr-tab="stats">Resumen</button><button type="button" data-cr-tab="gift">Regalar</button>
-      <button type="button" data-cr-tab="events">Eventos</button><button type="button" data-cr-tab="fb">Opiniones</button></div>
+      <button type="button" data-cr-tab="events">Eventos</button></div>
     <div id="creatorContent"><p class="sub">Cargando…</p></div>
     <div class="actions"><button type="button" class="ghost" data-close>Cerrar</button></div>
   </dialog>`);
@@ -326,7 +290,7 @@
     const box = $c("creatorContent"), s = lastStats;
     if (!s) { box.innerHTML = '<p class="sub">Cargando…</p>'; return; }
     if (tab === "stats") {
-      const tiles = [["👥", s.users, "usuarios"], ["🔥", s.active_today, "activos hoy"], ["📅", s.active_7d, "activos 7 días"], ["✅", s.goal_today, "meta cumplida hoy"], ["💬", s.feedback_new, "opiniones nuevas"], ["🐞", s.errors_7d, "errores 7 días"]];
+      const tiles = [["👥", s.users, "usuarios"], ["🔥", s.active_today, "activos hoy"], ["📅", s.active_7d, "activos 7 días"], ["✅", s.goal_today, "meta cumplida hoy"]];
       const sp = Object.entries(s.species || {}).sort((a, b) => b[1] - a[1]);
       box.innerHTML = `<div class="mini-stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tiles.map(([i, n, l]) => `<div class="mini-stat"><b>${i} ${n ?? 0}</b>${l}</div>`).join("")}</div>
         <h3>Jugadores</h3>${(s.players || []).map((p) => `<div class="cr-row"><div><b>${safe(p.name)}</b><small>${p.xp} XP · racha ${p.streak} · 🐾 ${p.pets} · 🥚 ${p.eggs} · ${ago(p.seen)}</small></div></div>`).join("")}
@@ -376,9 +340,6 @@
         toast("Evento terminado", "⏹️");
         await loadStats(); refresh(false);
       }));
-    } else {
-      const fb = s.feedback || [];
-      box.innerHTML = fb.length ? fb.map((f) => `<div class="cr-fb"><small>${f.kind === "bug" ? "🐞" : "💡"} ${safe(f.who)} · ${ago(f.at)}</small>${safe(f.message)}</div>`).join("") : '<p class="sub">Aún no hay opiniones.</p>';
     }
   }
 

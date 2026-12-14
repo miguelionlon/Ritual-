@@ -493,17 +493,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .toggle input:focus-visible + .switch { outline: 2px solid var(--gold); outline-offset: 2px; }
 .row-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 2px; border-bottom: 1px solid var(--line); font-weight: 700; text-align: left; }
 .row-btn small { color: var(--muted); font-weight: 600; }
-.privacy { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 12px 0; }
-.privacy legend { color: var(--muted); font-weight: 700; font-size: 14px; padding: 0 6px; }
-.privacy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.privacy-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
-.privacy-grid select { min-height: 38px; padding: 6px 9px; font-size: 14px; }
 .avatar-picker { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
 .avatar-picker button { aspect-ratio: 1; border-radius: 12px; font-size: 22px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); transition: transform 0.2s var(--spring); }
 .avatar-picker button.on { background: rgba(var(--accent-rgb), 0.35); border-color: var(--accent); transform: scale(1.08); }
 .crop-preview { width: 150px; height: 150px; margin: 12px auto; border-radius: 50%; overflow: hidden; border: 3px solid var(--gold); background: #130d0d; }
 .crop-preview canvas { width: 100%; height: 100%; display: block; }
-.search-row { display: flex; gap: 8px; margin: 8px 0; }
 .list { display: grid; gap: 8px; margin: 8px 0; }
 .music-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 10px 0; }
 .guide details { padding: 12px 14px; margin: 8px 0; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
@@ -680,15 +674,6 @@ dialog.reveal.r-comun, dialog.reveal.r-raro, dialog.reveal.r-epico, dialog.revea
 @keyframes shake { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-4px, 1px) rotate(-6deg); } 75% { transform: translate(4px, -1px) rotate(6deg); } }
 .reveal-rarity { font: 800 26px/1.1 var(--display); text-shadow: 0 0 18px currentColor; min-height: 28px; }
 
-/* Desafíos */
-.challenges { padding: 14px; }
-.task.challenge { align-items: flex-start; }
-.ch-ico { font-size: 26px; flex: none; margin-top: 2px; }
-.row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-.duel { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin: 8px 0 2px; font-size: 13px; color: var(--muted); }
-.duel b { color: var(--text); font-size: 15px; }
-.duel-bar { height: 10px; border-radius: 99px; background: rgba(255, 90, 90, 0.35); overflow: hidden; }
-.duel-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: inherit; transition: width 0.8s var(--ease); }
 
 /* Logros por categoría */
 .cat-ach .cat-ico { font-size: 26px; flex: none; }

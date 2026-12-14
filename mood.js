@@ -3,7 +3,7 @@
    · Marca tu ánimo varias veces al día: 5 niveles + etiquetas.
    · Se guarda en el diario de cada día (state.diary[día].moods)
      y se sincroniza con tu cuenta como el resto del progreso.
-     Nunca aparece en el perfil ni lo ven tus amigos.
+     Nunca aparece en el perfil.
    · Resumen del día, relación ánimo–hábitos (con 7+ días de
      datos) y un mensaje de cuidado si varios días van muy mal.
    ========================================================= */

@@ -1,13 +1,12 @@
-const CACHE_NAME = 'ritual-pwa-v14';
+const CACHE_NAME = 'ritual-pwa-v15';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './session.js',
-  './beta.js',
-  './invite.js',
   './mood.js',
+  './share.js',
   './evolve.js',
   './pet/abejita.webp',
   './pet/brotin.webp',
@@ -43,7 +42,6 @@ const APP_SHELL = [
   './pet/ratoncito.webp',
   './pet/tortuga_runica.webp',
   './pet/zorro_otono.webp',
-  './gate.js',
   './privacidad.html',
   './fx.js',
   './themes.js',

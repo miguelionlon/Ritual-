@@ -146,7 +146,6 @@
         <button type="button" class="tile" id="openTitles"><span class="tile-ico">🏅</span><b>Colección</b><small>Títulos y logros</small></button>
         <button type="button" class="tile" id="openInventory"><span class="tile-ico">🎒</span><b>Inventario</b><small id="tileInv">0 artículos</small></button>
         <button type="button" class="tile" id="openCosmetics"><span class="tile-ico">🏰</span><b>Fondos</b><small>Escenarios y banners</small></button>
-        <button type="button" class="tile" id="openFriends"><span class="tile-ico">🤝</span><b>Amigos</b><small>Fichas públicas</small></button>
       </div>
 
       <div class="pet-showcase glass" id="petShowcase">
@@ -156,11 +155,6 @@
           <p class="sub" id="petShowcaseText">Cumple tu meta diaria para incubarlo.</p>
           <div class="bar"><div class="fill" id="petShowcaseFill"></div></div>
         </div>
-      </div>
-
-      <div class="challenges glass" id="challengesCard">
-        <div class="section-mini"><h3>⚔️ Desafíos</h3><button type="button" class="link" id="newChallenge" hidden>＋ Desafiar</button></div>
-        <div id="challengesBody" class="list"><p class="sub">Cargando…</p></div>
       </div>
 
       <div class="badges glass">
@@ -374,10 +368,9 @@
     <form id="profileForm" method="dialog">
       <div class="sheet-handle"></div>
       <h2>Editar ficha</h2>
-      <label class="field">Nombre del aventurero (también tu nombre público)
-        <input id="profileNameInput" maxlength="20" pattern="[A-Za-z0-9_ ]{3,20}" required>
+      <label class="field">Nombre del aventurero
+        <input id="profileNameInput" maxlength="20" required>
       </label>
-      <p class="sub" id="usernameChangeHint">3–20 caracteres: letras, números, espacio o guion bajo.</p>
       <div class="field">Avatar
         <div class="avatar-picker" id="avatarPicker">
           <button type="button" data-value="🌱">🌱</button><button type="button" data-value="🧭">🧭</button><button type="button" data-value="🌿">🌿</button><button type="button" data-value="⚡">⚡</button><button type="button" data-value="🏆">🏆</button><button type="button" data-value="🦊">🦊</button><button type="button" data-value="🐉">🐉</button><button type="button" data-value="🦉">🦉</button>
@@ -394,26 +387,12 @@
         <button type="button" class="ghost" id="clearProfileImage">Usar avatar prediseñado</button>
       </div>
       <label class="field">Descripción<textarea id="profileDescriptionInput" maxlength="180" rows="3" placeholder="Una frase para tu ficha"></textarea></label>
-      <fieldset class="privacy">
-        <legend>Qué compartes en tu ficha pública</legend>
-        <div class="privacy-grid">
-          <label>Descripción<select data-visibility="description"><option value="private">Privado</option><option value="friends">Amigos</option><option value="public">Público</option></select></label>
-          <label>Nivel<select data-visibility="level"><option value="private">Privado</option><option value="friends">Amigos</option><option value="public">Público</option></select></label>
-          <label>XP<select data-visibility="xp"><option value="private">Privado</option><option value="friends">Amigos</option><option value="public">Público</option></select></label>
-          <label>Monedas<select data-visibility="coins"><option value="private">Privado</option><option value="friends">Amigos</option><option value="public">Público</option></select></label>
-          <label>Racha<select data-visibility="streak"><option value="private">Privado</option><option value="friends">Amigos</option><option value="public">Público</option></select></label>
-          <label>Completados<select data-visibility="completed"><option value="private">Privado</option><option value="friends">Amigos</option><option value="public">Público</option></select></label>
-        </div>
-      </fieldset>
       <div class="field">Cumpleaños (sin año)
         <div class="two-col">
           <select id="profileBirthdayMonth"><option value="">Mes</option><option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option><option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option><option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option><option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option></select>
           <select id="profileBirthdayDay"><option value="">Día</option></select>
         </div>
       </div>
-      <label class="field">Visibilidad del cumpleaños
-        <select id="profileBirthdayPrivacy"><option value="private">Privado</option><option value="friends">Solo amigos</option><option value="public">Público</option></select>
-      </label>
       <p id="profileSaveStatus" class="sub" aria-live="polite"></p>
       <div class="actions">
         <button type="button" class="ghost" data-close>Cancelar</button>
@@ -489,31 +468,6 @@
     <div class="actions"><button type="button" class="btn" data-close>¡A seguir!</button></div>
   </dialog>
 
-  <dialog id="friendsDialog" class="sheet">
-    <div class="sheet-handle"></div>
-    <h2>Amigos</h2>
-    <p class="sub" id="friendsStatus">Inicia sesión para buscar amistades.</p>
-    <section id="friendsSetup" hidden><p class="sub">Tu nombre público es el mismo de tu Ficha del Aventurero. Ábrela y pulsa «Editar ficha» para crearlo.</p></section>
-    <section id="friendsSearch" hidden>
-      <div class="search-row">
-        <input id="friendSearchInput" maxlength="20" placeholder="nombre_usuario" autocapitalize="off">
-        <button class="btn" type="button" id="searchFriend">Buscar</button>
-      </div>
-      <div id="friendSearchResults" class="list"></div>
-      <h3>Solicitudes recibidas</h3>
-      <div id="incomingRequests" class="list"></div>
-      <h3>Mis amistades</h3>
-      <div id="friendList" class="list"></div>
-    </section>
-    <div class="actions"><button type="button" class="ghost" data-close>Cerrar</button></div>
-  </dialog>
-
-  <dialog id="friendProfileDialog" class="sheet">
-    <div class="sheet-handle"></div>
-    <div id="friendProfileContent"></div>
-    <div class="actions"><button type="button" class="ghost" data-close>Cerrar</button></div>
-  </dialog>
-
   <dialog id="accountDialog" class="sheet">
     <div class="sheet-handle"></div>
     <h2>Cuenta y sincronización</h2>
@@ -564,28 +518,6 @@
     <div class="actions"><button type="button" class="ghost" data-close>Cerrar</button></div>
   </dialog>
 
-  <dialog id="challengeDialog" class="sheet">
-    <div class="sheet-handle"></div>
-    <h2>⚔️ Nuevo desafío</h2>
-    <label class="field">Amigo<select id="chFriend"></select></label>
-    <div class="field">Tipo de desafío
-      <div class="pill-select wrap" id="chTypePills">
-        <button type="button" data-value="streak" class="on">🔥 Racha compartida</button>
-        <button type="button" data-value="duel">⚔️ Duelo semanal</button>
-        <button type="button" data-value="team">🤝 Misión en equipo</button>
-      </div>
-      <input type="hidden" id="chType" value="streak">
-    </div>
-    <p class="sub" id="chTypeDesc"></p>
-    <label class="field" id="chTargetWrap" hidden>Meta de hábitos entre los dos (7 días)
-      <div class="stepper"><button type="button" data-step="-5" aria-label="Menos">−</button><input id="chTarget" type="number" min="5" max="200" value="30" inputmode="numeric"><button type="button" data-step="5" aria-label="Más">＋</button></div>
-    </label>
-    <div class="actions">
-      <button type="button" class="ghost" data-close>Cancelar</button>
-      <button type="button" class="btn" id="chSend">Enviar desafío</button>
-    </div>
-  </dialog>
-
   <dialog id="settingsDialog" class="sheet">
     <div class="sheet-handle"></div>
     <h2>Ajustes</h2>
@@ -599,6 +531,7 @@
       <button type="button" class="row-btn" id="openAccount"><span>☁️ Cuenta y sincronización</span><small id="accountRowState">Sin sesión</small></button>
       <button type="button" class="row-btn" id="openReminders"><span>🔔 Recordatorios</span><small>Avisos en el teléfono</small></button>
       <button type="button" class="row-btn" id="startTour"><span>🧭 Recorrido guiado</span><small>Ver de nuevo</small></button>
+      <a class="row-btn" href="./privacidad.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span>🔒 Política de privacidad</span><small>Ver</small></a>
       <div class="row-btn backup-row"><span>💾 Copia de seguridad</span><span class="backup-actions"><button type="button" class="ghost sm" id="exportBackup">Guardar</button><label class="ghost sm upload-sm"><input type="file" id="importBackupInput" accept="application/json,.json">Cargar</label></span></div>
       <label class="toggle"><input type="checkbox" id="sfxEnabled"><span class="switch"></span> Efectos de sonido</label>
       <label class="toggle"><input type="checkbox" id="hapticsEnabled"><span class="switch"></span> Vibración al completar</label>
@@ -647,10 +580,19 @@
   <script src="./pets.js"></script>
   <script src="./app.js"></script>
   <script src="./session.js"></script>
-  <script src="./beta.js"></script>
-  <script src="./gate.js"></script>
   <script src="./social.js"></script>
   <script src="./stats.js"></script>
   <script src="./tour.js"></script>
+  <script>
+    // Mascotas con evolución (evolve.js, que carga creator.js), estado de ánimo y compartir racha:
+    // se cargan en orden justo después de que app.js prepara la interfaz.
+    document.addEventListener("DOMContentLoaded", () => {
+      ["./evolve.js", "./mood.js", "./share.js"].forEach((src) => {
+        const s = document.createElement("script");
+        s.src = src; s.async = false;
+        document.body.appendChild(s);
+      });
+    });
+  </script>
 </body>
 </html>
