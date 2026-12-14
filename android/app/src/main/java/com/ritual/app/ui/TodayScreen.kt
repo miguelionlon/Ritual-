@@ -115,7 +115,7 @@ fun TodayScreen(snap: Snap, onChest: () -> Unit) {
             if (resting.isNotEmpty()) {
                 item { Sub("Hoy descansan") }
                 items(resting, key = { "r" + it.id }) { h ->
-                    Glass(onClick = { editing = h.id }) { Row { Text(h.name, color = RColors.Muted, Modifier.weight(1f)); Sub(daysLabel(h.days)) } }
+                    Glass(onClick = { editing = h.id }) { Row { Text(h.name, color = RColors.Muted, modifier = Modifier.weight(1f)); Sub(daysLabel(h.days)) } }
                 }
             }
         }

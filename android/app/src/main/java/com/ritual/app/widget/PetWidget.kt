@@ -6,6 +6,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.*
 import androidx.glance.appwidget.*
+import androidx.glance.action.clickable
+import androidx.glance.unit.ColorProvider
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.layout.*
 import androidx.glance.text.FontWeight
@@ -28,7 +30,7 @@ class PetWidget : GlanceAppWidget() {
         val bmp = if (info.species.isNotEmpty()) Sprites.frame(context, info.species, Sprites.loopRow(info.stage), 0, 6) else null
         provideContent {
             Column(
-                GlanceModifier.fillMaxSize().background(Color(0xFF1E1113)).cornerRadius(20.dp).padding(8.dp).clickable(actionStartActivity<MainActivity>()),
+                GlanceModifier.fillMaxSize().background(Color(0xFF1E1113)).cornerRadius(20.dp).padding(8.dp).clickable(actionStartActivity(android.content.Intent(context, MainActivity::class.java))),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (bmp != null) Image(ImageProvider(bmp), null, GlanceModifier.defaultWeight().fillMaxWidth())

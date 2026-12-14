@@ -11,6 +11,8 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.*
+import androidx.glance.action.clickable
+import androidx.glance.unit.ColorProvider
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.lazy.LazyColumn
@@ -43,15 +45,15 @@ class TodayWidget : GlanceAppWidget() {
                 val p = e.habitProgress(it); Row(it.id, it.name, p.done, p.n, p.t)
             })
         }
-        provideContent { Content(d) }
+        provideContent { Content(context, d) }
     }
 
     @Composable
-    private fun Content(d: Data) {
+    private fun Content(context: Context, d: Data) {
         val tall = LocalSize.current.height >= 200.dp
         val wide = LocalSize.current.width >= 200.dp
         Column(
-            GlanceModifier.fillMaxSize().background(BG).cornerRadius(20.dp).padding(12.dp).clickable(androidx.glance.appwidget.action.actionStartActivity<MainActivity>()),
+            GlanceModifier.fillMaxSize().background(BG).cornerRadius(20.dp).padding(12.dp).clickable(androidx.glance.appwidget.action.actionStartActivity(android.content.Intent(context, MainActivity::class.java))),
         ) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (d.met) "✅ Meta cumplida" else "🌱 Hoy ${d.done}/${d.goal}", style = TextStyle(color = ColorProvider(TXT), fontWeight = FontWeight.Bold, fontSize = 15.sp), modifier = GlanceModifier.defaultWeight())
